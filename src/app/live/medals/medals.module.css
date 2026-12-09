@@ -1,0 +1,14 @@
+.leader { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 14px; background: linear-gradient(135deg, #fff4c2, #ffe27a); border: 1px solid #e6c44d; color: #5a4300; }
+.crown { font-size: 2.4rem; line-height: 1; }
+.leaderName { font-size: 1.25rem; display: block; }
+.table td, .table th { white-space: nowrap; }
+/* full grid so the medal columns are easy to follow across */
+.table { border-collapse: collapse; border: 1px solid var(--c-border-strong); }
+.table th, .table td { border: 1px solid var(--c-border-strong); }
+.table thead th { border-bottom: 2px solid var(--c-primary-500); }
+.table tbody tr:nth-child(even) { background: var(--c-surface-2); }
+.table tfoot td { border-top: 2px solid var(--c-primary-500); font-weight: 700; }
+.first { background: #fffbe6; }
+.gold { color: #a67c00; font-weight: 700; }
+.silver { color: #6b7280; font-weight: 700; }
+.bronze { color: #a0522d; font-weight: 700; }

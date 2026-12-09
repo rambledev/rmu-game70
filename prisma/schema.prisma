@@ -1,0 +1,723 @@
+// TAKSILA GAMES 2027 — Registration System
+// Prisma ORM 7 + PostgreSQL 17
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Role {
+  ADMIN // System administrator (central)
+  UNIVERSITY_ADMIN // Main coordinator account of a university
+  UNIVERSITY_STAFF // Additional staff account of a university (future use)
+  LIVESCORE // Records live scores for the sport events assigned to them
+  RESULT_EDITOR // Builds post-match result graphics (Match Result) and submits them for approval
+  ATHLETE // Athlete (signs in with Google): own profile, own fixtures/results
+  TEAM_MANAGER // Team manager (signs in with Google): manages the athlete lists of their sport
+}
+
+/// Post-match publication workflow. "NOT_CREATED" = finished fixture without a MatchResult row.
+enum MatchResultStatus {
+  DRAFT
+  SUBMITTED
+  REVISION_REQUIRED
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MatchResultMediaKind {
+  PHOTO // uploaded by the result editor (team / action / athlete / atmosphere)
+  GRAPHIC // rendered result poster (one per size)
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum EventGender {
+  MALE
+  FEMALE
+  MIXED
+  OPEN
+}
+
+enum EventFormat {
+  SINGLE
+  DOUBLE
+  TEAM
+}
+
+enum ReviewStatus {
+  APPLIED // Self-registered via university link, awaiting the university's selection
+  DRAFT
+  SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+  REVISION_REQUIRED
+}
+
+enum OfficialPosition {
+  TEAM_MANAGER
+  TEAM_CONTROLLER
+  COACH
+}
+
+/// How a sport event's competition is organised (admin picks one the sport allows).
+enum CompetitionFormat {
+  KNOCKOUT // single elimination with byes
+  ROUND_ROBIN // everyone meets everyone
+  GROUP_KNOCKOUT // groups (round robin) then knockout
+  RANKING // all participants perform, ranked by score/time (contests, golf)
+  MANUAL // organiser defines stages/matches; admin enters them one by one
+}
+
+enum StageKind {
+  GROUP
+  KNOCKOUT
+  RANKING
+  CUSTOM
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  FINISHED
+  CANCELLED
+}
+
+/// How results of a sport event are recorded (live scoring console + display).
+enum ScoringType {
+  GOALS // one running score per side, penalty shoot-out breaks a knockout draw (football, futsal)
+  SETS // points per set/game/frame; the match is won on sets (volleyball, badminton, snooker)
+  POINTS // one running points total per side (3x3 basketball, petanque)
+  HALF_POINTS // win 1 / draw ½ / loss 0, stored doubled as integers (chess, checkers)
+  RANK_LOW // each participant gets a score; lower is better (golf strokes, race time)
+  RANK_HIGH // each participant gets a score; higher is better (judged contests)
+}
+
+enum MatchEventType {
+  GOAL
+  YELLOW_CARD
+  RED_CARD
+}
+
+enum MatchSlot {
+  HOME
+  AWAY
+}
+
+enum DocumentType {
+  PHOTO
+  ID_CARD
+  STUDENT_CARD
+  PERSONNEL_PROOF // PDF proof of being university personnel
+  OTHER
+}
+
+// ──────────────────────────── Models ─────────────────────────────
+
+model University {
+  id                   String    @id @default(uuid()) @db.Uuid
+  code                 String    @unique @db.VarChar(16)
+  nameTh               String    @db.VarChar(200)
+  nameEn               String?   @db.VarChar(200)
+  shortName            String    @db.VarChar(32)
+  province             String    @db.VarChar(100)
+  isActive             Boolean   @default(true)
+  /// Secret token of the athlete self-registration link
+  registrationToken    String?   @unique @db.VarChar(64)
+  registrationLinkOpen Boolean   @default(false)
+  deletedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  users         User[]
+  entries       UniversitySportEntry[]
+  persons       Person[]
+  registrations AthleteRegistration[]
+  officials     TeamOfficial[]
+  documents     RegistrationDocument[]
+  auditLogs     AuditLog[]
+  medals        EventMedal[]
+  coordinators  UniversityCoordinator[]
+
+  @@index([isActive])
+}
+
+model User {
+  id                 String     @id @default(uuid()) @db.Uuid
+  username           String     @unique @db.VarChar(64)
+  passwordHash       String
+  displayName        String     @db.VarChar(200)
+  role               Role
+  status             UserStatus @default(ACTIVE)
+  universityId       String?    @db.Uuid
+  mustChangePassword Boolean    @default(true)
+  failedLoginCount   Int        @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  passwordChangedAt  DateTime?
+  /// ATHLETE / TEAM_MANAGER accounts belong to one person (created on first Google sign-in)
+  personId           String?    @unique @db.Uuid
+  deletedAt          DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  university University? @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  person     Person?     @relation(fields: [personId], references: [id], onDelete: Restrict)
+  sessions   Session[]
+  auditLogs  AuditLog[]
+
+  reviewedEntries       UniversitySportEntry[] @relation("EntryReviewer")
+  reviewedRegistrations AthleteRegistration[]  @relation("RegistrationReviewer")
+  reviewedOfficials     TeamOfficial[]         @relation("OfficialReviewer")
+  uploadedDocuments     RegistrationDocument[]
+  updatedSettings       SystemSetting[]
+  livescoreEvents       LivescoreAssignment[]
+  matchResultsCreated   MatchResult[]          @relation("MatchResultCreatedBy")
+  matchResultsApproved  MatchResult[]          @relation("MatchResultApprovedBy")
+  shortNotes            ShortNote[]
+
+  @@index([universityId])
+  @@index([role, status])
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  tokenHash  String   @unique @db.VarChar(128)
+  userId     String   @db.Uuid
+  expiresAt  DateTime
+  ipAddress  String?  @db.VarChar(64)
+  userAgent  String?  @db.VarChar(512)
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  username  String   @db.VarChar(64)
+  ipAddress String   @db.VarChar(64)
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([username, createdAt])
+  @@index([ipAddress, createdAt])
+}
+
+model Sport {
+  id                  String              @id @default(uuid()) @db.Uuid
+  code                String              @unique @db.VarChar(16)
+  nameTh              String              @db.VarChar(200)
+  nameEn              String?             @db.VarChar(200)
+  description         String?
+  isOpen              Boolean             @default(true)
+  maxEventsPerAthlete Int? // null = unlimited
+  maxOfficials        Int                 @default(5)
+  /// Competition formats this sport can be organised with (admin chooses per event)
+  competitionFormats  CompetitionFormat[] @default([MANUAL])
+  sortOrder           Int                 @default(0)
+  deletedAt           DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  events    SportEvent[]
+  officials TeamOfficial[]
+
+  venues Venue[]
+
+  @@index([sortOrder])
+}
+
+model SportEvent {
+  id          String      @id @default(uuid()) @db.Uuid
+  sportId     String      @db.Uuid
+  code        String      @unique @db.VarChar(24)
+  nameTh      String      @db.VarChar(200)
+  gender      EventGender
+  format      EventFormat
+  minAthletes Int         @default(1)
+  maxAthletes Int         @default(1)
+  minAge      Int?
+  maxAge      Int?
+  isOpen      Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  scoringType ScoringType @default(POINTS)
+  /// Match rules (periods/minutes, sets/points) — see src/lib/competition/match-rules.ts; null = sport default
+  matchRules  Json?
+  deletedAt   DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  sport       Sport                  @relation(fields: [sportId], references: [id], onDelete: Restrict)
+  entries     UniversitySportEntry[]
+  competition Competition?
+  scorers     LivescoreAssignment[]
+  medals      EventMedal[]
+
+  @@index([sportId, sortOrder])
+}
+
+/// A university's participation in a specific sport event.
+model UniversitySportEntry {
+  id           String       @id @default(uuid()) @db.Uuid
+  universityId String       @db.Uuid
+  sportEventId String       @db.Uuid
+  status       ReviewStatus @default(DRAFT)
+  submittedAt  DateTime?
+  reviewedAt   DateTime?
+  reviewedById String?      @db.Uuid
+  reviewNote   String?
+  deletedAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  university    University            @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  sportEvent    SportEvent            @relation(fields: [sportEventId], references: [id], onDelete: Restrict)
+  reviewedBy    User?                 @relation("EntryReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  registrations AthleteRegistration[]
+  stageSlots    StageParticipant[]
+  seedings      CompetitionSeed[]
+  homeMatches   Match[]               @relation("MatchHome")
+  awayMatches   Match[]               @relation("MatchAway")
+  wonMatches    Match[]               @relation("MatchWinner")
+
+  @@unique([universityId, sportEventId])
+  @@index([status])
+  @@index([sportEventId])
+}
+
+/// A real person (athlete and/or team official). Shared across registrations.
+model Person {
+  id              String    @id @default(uuid()) @db.Uuid
+  universityId    String    @db.Uuid
+  /// HMAC-SHA256 blind index of the national ID (for uniqueness / duplicate check)
+  nationalIdHash  String    @unique @db.VarChar(64)
+  /// AES-256-GCM encrypted national ID
+  nationalIdEnc   String
+  /// Last 4 digits only, for masked display
+  nationalIdLast4 String    @db.VarChar(4)
+  prefix          String    @db.VarChar(32)
+  firstName       String    @db.VarChar(100)
+  lastName        String    @db.VarChar(100)
+  gender          Gender
+  birthDate       DateTime? @db.Date
+  phone           String?   @db.VarChar(20)
+  /// Google account e-mail used to sign in (athlete / team manager); lower-case
+  email           String?   @unique @db.VarChar(254)
+  photoDocumentId String?   @unique @db.Uuid
+  /// PDPA consent given by the person (self-registration)
+  consentAt       DateTime?
+  consentVersion  String?   @db.VarChar(32)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  university    University             @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  photo         RegistrationDocument?  @relation("PersonPhoto", fields: [photoDocumentId], references: [id], onDelete: SetNull)
+  registrations AthleteRegistration[]
+  officialRoles TeamOfficial[]
+  documents     RegistrationDocument[] @relation("PersonDocuments")
+  account       User?
+
+  @@index([universityId, deletedAt])
+  @@index([universityId, firstName, lastName])
+}
+
+/// Athlete registered into a university's sport-event entry (Person ↔ Entry).
+model AthleteRegistration {
+  id           String       @id @default(uuid()) @db.Uuid
+  universityId String       @db.Uuid
+  personId     String       @db.Uuid
+  entryId      String       @db.Uuid
+  status       ReviewStatus @default(SUBMITTED)
+  reviewNote   String?
+  reviewedAt   DateTime?
+  reviewedById String?      @db.Uuid
+  deletedAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  university University           @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  person     Person               @relation(fields: [personId], references: [id], onDelete: Restrict)
+  entry      UniversitySportEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  reviewedBy User?                @relation("RegistrationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@unique([personId, entryId])
+  @@index([universityId, status])
+  @@index([entryId])
+}
+
+/// Team manager / controller / coach for a university in a sport.
+model TeamOfficial {
+  id           String           @id @default(uuid()) @db.Uuid
+  universityId String           @db.Uuid
+  personId     String           @db.Uuid
+  sportId      String           @db.Uuid
+  position     OfficialPosition
+  status       ReviewStatus     @default(SUBMITTED)
+  reviewNote   String?
+  reviewedAt   DateTime?
+  reviewedById String?          @db.Uuid
+  deletedAt    DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  person     Person     @relation(fields: [personId], references: [id], onDelete: Restrict)
+  sport      Sport      @relation(fields: [sportId], references: [id], onDelete: Restrict)
+  reviewedBy User?      @relation("OfficialReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@unique([personId, sportId, position])
+  @@index([universityId, status])
+  @@index([sportId])
+}
+
+model RegistrationDocument {
+  id           String       @id @default(uuid()) @db.Uuid
+  universityId String       @db.Uuid
+  personId     String?      @db.Uuid
+  type         DocumentType
+  originalName String       @db.VarChar(255)
+  storageKey   String       @unique @db.VarChar(255)
+  mimeType     String       @db.VarChar(100)
+  sizeBytes    Int
+  uploadedById String?      @db.Uuid
+  deletedAt    DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  person     Person?    @relation("PersonDocuments", fields: [personId], references: [id], onDelete: SetNull)
+  photoOf    Person?    @relation("PersonPhoto")
+  uploadedBy User?      @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([universityId, type])
+  @@index([personId])
+}
+
+model AuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @db.Uuid
+  universityId String?  @db.Uuid
+  action       String   @db.VarChar(64)
+  entityType   String   @db.VarChar(64)
+  entityId     String?  @db.VarChar(64)
+  details      Json?
+  ipAddress    String?  @db.VarChar(64)
+  createdAt    DateTime @default(now())
+
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  university University? @relation(fields: [universityId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([universityId, createdAt])
+}
+
+model SystemSetting {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique @db.VarChar(64)
+  value       Json
+  description String?
+  updatedById String?  @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+// ─────────────── Competition schedule (one per sport event) ───────────────
+
+model Competition {
+  id              String            @id @default(uuid()) @db.Uuid
+  sportEventId    String            @unique @db.Uuid
+  format          CompetitionFormat
+  groupCount      Int?
+  advancePerGroup Int?
+  /// Set when the admin saves (locks) the programme; shown in the public schedule menu
+  confirmedAt     DateTime?
+  note            String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  sportEvent SportEvent         @relation(fields: [sportEventId], references: [id], onDelete: Restrict)
+  stages     CompetitionStage[]
+  matches    Match[]
+  seeds      CompetitionSeed[]
+}
+
+/// Seeded team (defending champion). Seeds are drawn first, into seed positions
+/// (position 1 of each group, or bracket seeds 1..k), so they are kept apart.
+model CompetitionSeed {
+  id            String @id @default(uuid()) @db.Uuid
+  competitionId String @db.Uuid
+  entryId       String @db.Uuid
+  sortOrder     Int    @default(0)
+
+  competition Competition          @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  entry       UniversitySportEntry @relation(fields: [entryId], references: [id], onDelete: Restrict)
+
+  @@unique([competitionId, entryId])
+}
+
+/// A phase of a competition: a group, the knockout bracket, a ranking session or a custom round.
+model CompetitionStage {
+  id            String      @id @default(uuid()) @db.Uuid
+  competitionId String      @db.Uuid
+  name          String      @db.VarChar(100)
+  kind          StageKind
+  sortOrder     Int         @default(0)
+  /// Session date/venue (used by RANKING stages; matches carry their own)
+  scheduledAt   DateTime?
+  venue         String?     @db.VarChar(200)
+  /// Live stream link (YouTube/Facebook/…) shown on /live; managed in /admin/streams
+  streamUrl     String?     @db.VarChar(500)
+  /// Live status of a RANKING session (matches carry their own)
+  status        MatchStatus @default(SCHEDULED)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @default(now()) @updatedAt
+
+  competition  Competition        @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  participants StageParticipant[]
+  matches      Match[]
+  result       MatchResult?
+
+  @@index([competitionId, sortOrder])
+}
+
+/// A drawable position in a stage (code "A1", "B3", "5"). The team is filled in by the draw.
+model StageParticipant {
+  id      String    @id @default(uuid()) @db.Uuid
+  stageId String    @db.Uuid
+  /// Position code shown in the schedule before/after the draw
+  code    String    @db.VarChar(8)
+  /// null until the draw assigns a team to this position
+  entryId String?   @db.Uuid
+  drawnAt DateTime?
+  seed    Int
+  /// Final placing / score in a RANKING stage (filled by live scoring later)
+  rank    Int?
+  score   String?   @db.VarChar(50)
+
+  stage       CompetitionStage      @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  entry       UniversitySportEntry? @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  homeMatches Match[]               @relation("MatchHomeSlot")
+  awayMatches Match[]               @relation("MatchAwaySlot")
+
+  @@unique([stageId, entryId])
+  @@unique([stageId, code])
+}
+
+/// A head-to-head fixture. Empty sides carry a label (e.g. "ที่ 1 สาย A", "ผู้ชนะคู่ที่ 3") until filled.
+model Match {
+  id              String      @id @default(uuid()) @db.Uuid
+  competitionId   String      @db.Uuid
+  stageId         String      @db.Uuid
+  round           Int
+  matchNo         Int
+  /// Draw positions feeding this fixture; entries are synced from them after the draw
+  homeSlotId      String?     @db.Uuid
+  awaySlotId      String?     @db.Uuid
+  homeEntryId     String?     @db.Uuid
+  awayEntryId     String?     @db.Uuid
+  homeLabel       String?     @db.VarChar(100)
+  awayLabel       String?     @db.VarChar(100)
+  /// Knockout progression: the winner moves into nextMatch at nextSlot
+  nextMatchId     String?     @db.Uuid
+  nextSlot        MatchSlot?
+  scheduledAt     DateTime?
+  venue           String?     @db.VarChar(200)
+  /// Live stream link (YouTube/Facebook/…) shown on /live; managed in /admin/streams
+  streamUrl       String?     @db.VarChar(500)
+  status          MatchStatus @default(SCHEDULED)
+  isBye           Boolean     @default(false)
+  /// GOALS/POINTS: the score; SETS: sets won; HALF_POINTS: points × 2
+  homeScore       Int?
+  awayScore       Int?
+  /// { sets?: [home, away][], pens?: [home, away], period?: string } — see src/lib/competition/scoring.ts
+  scoreDetail     Json?
+  /// When the current playing period started (match clock); null during breaks
+  periodStartedAt DateTime?
+  winnerEntryId   String?     @db.Uuid
+  note            String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  competition Competition           @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  stage       CompetitionStage      @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  homeSlot    StageParticipant?     @relation("MatchHomeSlot", fields: [homeSlotId], references: [id], onDelete: SetNull)
+  awaySlot    StageParticipant?     @relation("MatchAwaySlot", fields: [awaySlotId], references: [id], onDelete: SetNull)
+  homeEntry   UniversitySportEntry? @relation("MatchHome", fields: [homeEntryId], references: [id], onDelete: Restrict)
+  awayEntry   UniversitySportEntry? @relation("MatchAway", fields: [awayEntryId], references: [id], onDelete: Restrict)
+  winnerEntry UniversitySportEntry? @relation("MatchWinner", fields: [winnerEntryId], references: [id], onDelete: Restrict)
+  nextMatch   Match?                @relation("MatchProgression", fields: [nextMatchId], references: [id], onDelete: SetNull)
+  feeders     Match[]               @relation("MatchProgression")
+  result      MatchResult?
+  events      MatchEvent[]
+
+  @@index([competitionId, round])
+  @@index([stageId])
+  @@index([scheduledAt])
+}
+
+/// Sport events a LIVESCORE user may record results for.
+model LivescoreAssignment {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @db.Uuid
+  sportEventId String   @db.Uuid
+  createdAt    DateTime @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sportEvent SportEvent @relation(fields: [sportEventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sportEventId])
+  @@index([sportEventId])
+}
+
+/// Post-match result publication for one finished fixture (matchId) or one finished ranking session (stageId).
+/// The score is never typed here: scoreSnapshot is copied from the official result and checked again before submit.
+model MatchResult {
+  id            String            @id @default(uuid()) @db.Uuid
+  matchId       String?           @unique @db.Uuid
+  stageId       String?           @unique @db.Uuid
+  status        MatchResultStatus @default(DRAFT)
+  headline      String?           @db.VarChar(120)
+  caption       String?           @db.VarChar(1000)
+  /// Official result as rendered on the graphic (see src/lib/competition/result-snapshot.ts)
+  scoreSnapshot Json
+  /// The official result changed after the snapshot: must refresh + regenerate before publishing again
+  scoreChanged  Boolean           @default(false)
+  reviewNote    String?           @db.VarChar(1000)
+  createdById   String?           @db.Uuid
+  approvedById  String?           @db.Uuid
+  approvedAt    DateTime?
+  publishedAt   DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  match      Match?             @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  stage      CompetitionStage?  @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  createdBy  User?              @relation("MatchResultCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  approvedBy User?              @relation("MatchResultApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  media      MatchResultMedia[]
+
+  @@index([status, updatedAt])
+}
+
+model MatchResultMedia {
+  id         String               @id @default(uuid()) @db.Uuid
+  resultId   String               @db.Uuid
+  kind       MatchResultMediaKind
+  /// PHOTO: TEAM | ACTION | ATHLETE | ATMOSPHERE; GRAPHIC: size such as "1080x1350"
+  variant    String               @db.VarChar(20)
+  isPrimary  Boolean              @default(false)
+  storageKey String               @unique @db.VarChar(255)
+  mimeType   String               @db.VarChar(100)
+  sizeBytes  Int
+  createdAt  DateTime             @default(now())
+
+  result MatchResult @relation(fields: [resultId], references: [id], onDelete: Cascade)
+
+  @@index([resultId, kind])
+}
+
+/// In-game incident shown in the live table (goal, yellow/red card).
+model MatchEvent {
+  id          String         @id @default(uuid()) @db.Uuid
+  matchId     String         @db.Uuid
+  type        MatchEventType
+  side        MatchSlot
+  minute      Int?
+  player      String?        @db.VarChar(100)
+  createdById String?        @db.Uuid
+  createdAt   DateTime       @default(now())
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+}
+
+/// Personal idea notes from the floating pencil widget (private to the owner).
+model ShortNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  content   String   @default("") @db.VarChar(5000)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+/// Competition venue (สนามแข่งขัน) managed by system admins.
+model Venue {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(200)
+  description String?  @db.VarChar(2000)
+  latitude    Float?
+  longitude   Float?
+  mapUrl      String?  @db.VarChar(500)
+  imageKey    String?  @db.VarChar(255)
+  imageMime   String?  @db.VarChar(64)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  sports Sport[]
+}
+
+enum MedalType {
+  GOLD
+  SILVER
+  BRONZE
+}
+
+/// Medal awarded in one event (bronze may have position 1 and 2 — knockouts without a 3rd-place match).
+model EventMedal {
+  id           String    @id @default(uuid()) @db.Uuid
+  sportEventId String    @db.Uuid
+  medal        MedalType
+  position     Int       @default(1)
+  universityId String    @db.Uuid
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now()) @updatedAt
+
+  sportEvent SportEvent @relation(fields: [sportEventId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Restrict)
+
+  @@unique([sportEventId, medal, position])
+  @@index([universityId])
+}
+
+/// Google account (e-mail) of a university's coordinating representative, managed by the central admin
+model UniversityCoordinator {
+  id           String   @id @default(uuid()) @db.Uuid
+  universityId String   @db.Uuid
+  /// Stored lower-case; one e-mail represents one university only
+  email        String   @unique @db.VarChar(254)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@index([universityId])
+}

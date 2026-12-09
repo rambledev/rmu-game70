@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# prisma generated client
+/src/generated/
+
+# local runtime data (uploads, delivered credentials)
+/storage/
+/credentials/
+/backups/
+/public/uploads/

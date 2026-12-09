@@ -1,0 +1,45 @@
+.card {
+  --tone: var(--c-primary);
+  --tone-bg: var(--c-primary-100);
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 18px 18px 18px 20px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--tone);
+}
+
+.primary { --tone: var(--c-primary); --tone-bg: var(--c-primary-100); }
+.cyan { --tone: var(--c-cyan); --tone-bg: var(--c-cyan-100); }
+.gold { --tone: var(--c-gold); --tone-bg: var(--c-gold-100); }
+.success { --tone: var(--c-success); --tone-bg: var(--c-success-bg); }
+.warning { --tone: var(--c-warning); --tone-bg: var(--c-warning-bg); }
+.danger { --tone: var(--c-danger); --tone-bg: var(--c-danger-bg); }
+
+.icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--tone);
+  background: var(--tone-bg);
+}
+
+.body { display: flex; flex-direction: column; min-width: 0; }
+.label { font-size: 0.88rem; color: var(--c-muted); font-weight: 500; }
+.value { font-size: 1.75rem; font-weight: 800; color: var(--c-primary-900); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.hint { font-size: 0.78rem; color: var(--c-muted); }

@@ -1,0 +1,87 @@
+.wrap { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 28px; align-items: center; }
+
+.stage { position: relative; width: 100%; max-width: 400px; aspect-ratio: 1; margin: 0 auto; }
+
+.wheel {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px #fff, 0 0 0 9px var(--c-primary-500), var(--shadow-lg);
+  transition-property: transform;
+  /* fast start, then a steady visible slow-down to a stop (ease-out cubic) */
+  transition-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  will-change: transform;
+}
+
+.label { fill: var(--c-primary-900); font-weight: 700; font-family: var(--font); }
+
+/* Fixed pointer at 12 o'clock (red accent) */
+.pointer {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-top: 30px solid var(--c-gold);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+}
+
+.hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--c-gold);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.hub:disabled { cursor: not-allowed; opacity: 0.6; }
+
+.side { display: flex; flex-direction: column; gap: 16px; }
+.next { display: flex; flex-direction: column; gap: 4px; }
+.code {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--c-gold);
+}
+.resultBox { min-height: 92px; }
+.result {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--c-gold-100);
+  border: 1px solid var(--c-gold-400);
+  animation: pop 0.35s ease-out;
+}
+.resultText { font-size: 1.5rem; font-weight: 800; color: var(--c-primary-900); }
+.resultText .code { font-size: 1.5rem; margin-right: 6px; }
+.autoFilled { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--c-gold-400); }
+
+@keyframes pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result { animation: none; }
+}
+
+@media (max-width: 760px) {
+  .wrap { grid-template-columns: 1fr; }
+}

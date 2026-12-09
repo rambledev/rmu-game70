@@ -1,0 +1,122 @@
+.fab {
+  position: fixed;
+  z-index: 900;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #e0b100;
+  background: #ffd84d;
+  color: #5a4300;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.fab:hover { transform: scale(1.06); }
+.fab:active { cursor: grabbing; }
+.fab:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.fabOpen { background: #ffe680; transform: rotate(-12deg); }
+
+.paper {
+  position: fixed;
+  z-index: 901;
+  width: 340px;
+  height: 440px;
+  display: flex;
+  flex-direction: column;
+  background: #fff8b8;
+  border-radius: 4px 4px 4px 18px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), inset 0 -18px 30px -24px rgba(120, 90, 0, 0.35);
+  transform: rotate(-0.6deg);
+  overflow: hidden;
+  animation: pop 0.14s ease-out;
+}
+@keyframes pop { from { opacity: 0; transform: scale(0.94) rotate(-0.6deg); } }
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 10px 8px 16px;
+  background: #ffe873;
+  border-bottom: 1px solid #e8cf55;
+  color: #4a3a00;
+}
+.head strong { flex: 1; font-size: 1rem; }
+.status { font-size: 0.75rem; color: #7a6300; margin-right: 4px; }
+.iconBtn {
+  border: 0;
+  background: transparent;
+  color: #5a4300;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.iconBtn:hover { background: rgba(0, 0, 0, 0.08); }
+
+/* Ruled paper: red margin line + blue lines aligned to line-height. */
+.lines {
+  flex: 1;
+  resize: none;
+  border: 0;
+  outline: none;
+  padding: 4px 14px 8px 44px;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 28px;
+  color: #2b2b2b;
+  background-color: transparent;
+  background-image:
+    linear-gradient(90deg, transparent 32px, rgba(220, 60, 60, 0.45) 32px, rgba(220, 60, 60, 0.45) 34px, transparent 34px),
+    repeating-linear-gradient(transparent 0 27px, rgba(70, 120, 200, 0.3) 27px 28px);
+  background-attachment: local;
+  background-position: 0 4px;
+}
+
+.empty {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  text-align: center;
+  color: #6b5a10;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 10px;
+  border-top: 1px dashed #e0c950;
+  background: #fff3a0;
+}
+.tab {
+  flex: none;
+  max-width: 130px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 1px solid #e0c950;
+  background: #fffbe0;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: #5a4300;
+  cursor: pointer;
+}
+.tabActive { background: #ffd84d; border-color: #c9a000; font-weight: 600; }
+
+@media (max-width: 520px) {
+  .paper { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto; height: min(70vh, 440px); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab, .paper { transition: none; animation: none; }
+}

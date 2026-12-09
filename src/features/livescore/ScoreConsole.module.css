@@ -1,0 +1,11 @@
+.board { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; text-align: center; }
+.team { font-size: 1.3rem; font-weight: 800; color: var(--c-primary-900); overflow-wrap: anywhere; }
+.score { display: flex; flex-direction: column; align-items: center; font-size: 3rem; font-weight: 800; line-height: 1.1; color: var(--c-primary-900); }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.big { min-height: 56px; min-width: 72px; font-size: 1.15rem; }
+.current { background: var(--c-primary-100); border-color: var(--c-primary-500); font-weight: 700; }
+
+@media (max-width: 520px) {
+  .score { font-size: 2.2rem; }
+  .team { font-size: 1.05rem; }
+}

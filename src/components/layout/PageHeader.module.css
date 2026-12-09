@@ -1,0 +1,21 @@
+.wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+
+.breadcrumb ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 0.86rem; color: var(--c-muted); }
+.breadcrumb li { display: inline-flex; align-items: center; gap: 4px; }
+.breadcrumb a { color: var(--c-muted); display: inline-flex; align-items: center; }
+.breadcrumb a:hover { color: var(--c-primary-500); }
+.breadcrumb [aria-current] { color: var(--c-text-2); font-weight: 600; }
+.sep { opacity: 0.6; }
+
+.titleRow { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.titleBlock { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.titleBlock h1 { position: relative; padding-left: 14px; }
+.titleBlock h1::before { content: ""; position: absolute; left: 0; top: 0.25em; bottom: 0.25em; width: 5px; border-radius: 3px; background: var(--c-primary); }
+.description { color: var(--c-muted); font-size: 0.95rem; padding-left: 14px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .titleBlock h1 { font-size: 1.35rem; }
+  .actions { width: 100%; }
+  .actions > * { flex: 1; }
+}
