@@ -1,0 +1,13 @@
+.git
+.next
+node_modules
+backups
+credentials
+public/uploads
+.env*
+*.tsbuildinfo
+docs
+tests
+Dockerfile
+.dockerignore
+src/generated

@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sarabun } from "next/font/google";
+import { niramit } from "@/fonts";
 import { SearchX } from "lucide-react";
 import { LogoMark } from "@/components/layout/Logo";
 import "./backend/globals.css";
 
-const sarabun = Sarabun({ subsets: ["thai", "latin"], weight: ["400", "600", "700"], variable: "--font-sarabun", display: "swap" });
 
 export const metadata: Metadata = { title: "ไม่พบหน้าที่ต้องการ | TAKSILA GAMES 2027", robots: { index: false } };
 
 /** 404 for URLs that match no route (the app has two root layouts: "/" and "/backend"). */
 export default function GlobalNotFound() {
   return (
-    <html lang="th" className={sarabun.variable}>
+    <html lang="th" className={niramit.variable}>
       <body>
         <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
           <div className="card card-pad stack" style={{ maxWidth: 440, textAlign: "center", alignItems: "center" }}>

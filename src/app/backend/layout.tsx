@@ -1,15 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Sarabun } from "next/font/google";
+import { niramit } from "@/fonts";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
-const sarabun = Sarabun({
-  subsets: ["thai", "latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  variable: "--font-sarabun",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: { default: "TAKSILA GAMES 2027 | ระบบลงทะเบียนการแข่งขันกีฬา", template: "%s | TAKSILA GAMES 2027" },
@@ -32,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="th" className={sarabun.variable}>
+    <html lang="th" className={niramit.variable}>
       <body>
         <ToastProvider>{children}</ToastProvider>
       </body>

@@ -1,19 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import localFont from "next/font/local";
+import { niramit } from "@/fonts";
 import "./site.css";
 
-const lineSeed = localFont({
-  src: [
-    { path: "./fonts/LINESeedSansTH_W_Th.woff2", weight: "100", style: "normal" },
-    { path: "./fonts/LINESeedSansTH_W_Rg.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/LINESeedSansTH_W_Bd.woff2", weight: "700", style: "normal" },
-    { path: "./fonts/LINESeedSansTH_W_XBd.woff2", weight: "800", style: "normal" },
-    { path: "./fonts/LINESeedSansTH_W_He.woff2", weight: "900", style: "normal" },
-  ],
-  variable: "--font-line-seed-sans",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "กีฬานักศึกษามหาวิทยาลัยราชภัฏ กลุ่มภาคตะวันออกเฉียงเหนือ ครั้งที่ 47 | RMU 2027",
@@ -38,7 +27,7 @@ const THEME_INIT = `try{if(localStorage.getItem("site-theme")==="dark")document.
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="th" data-theme="rmu-games" className={lineSeed.variable} suppressHydrationWarning>
+    <html lang="th" data-theme="rmu-games" className={niramit.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
