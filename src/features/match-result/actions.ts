@@ -23,8 +23,8 @@ async function run(name: string, id: string, fn: (user: Staff) => Promise<Action
   if (!uuidSchema.safeParse(id).success) return fail("ไม่พบรายการ");
   try {
     const result = await fn(user);
-    revalidatePath(`/results/${id}`);
-    revalidatePath("/results");
+    revalidatePath(`/backend/results/${id}`);
+    revalidatePath("/backend/results");
     log.end(name, { ok: result.ok });
     return result;
   } catch (error) {
@@ -47,9 +47,9 @@ export async function createMatchResultAction(kind: "MATCH" | "RANKING", targetI
     log.error("createMatchResultAction", "failed", { error, kind, targetId });
     return toActionError(error);
   }
-  revalidatePath("/results");
+  revalidatePath("/backend/results");
   log.end("createMatchResultAction", { id });
-  redirect(`/results/${id}`);
+  redirect(`/backend/results/${id}`);
 }
 
 const text = (max: number) => z.string().trim().max(max, `ไม่เกิน ${max} ตัวอักษร`).transform((v) => v || null);
@@ -134,7 +134,7 @@ export async function requestRevisionAction(id: string, _prev: unknown, formData
 export async function publishResultAction(id: string) {
   return run("publishResultAction", id, async (user) => {
     await publishMatchResult(user, id);
-    revalidatePath("/live/results");
+    revalidatePath("/backend/live/results");
     return ok("เผยแพร่ผลการแข่งขันแล้ว");
   });
 }
@@ -142,7 +142,7 @@ export async function publishResultAction(id: string) {
 export async function unpublishResultAction(id: string) {
   return run("unpublishResultAction", id, async (user) => {
     await unpublishMatchResult(user, id);
-    revalidatePath("/live/results");
+    revalidatePath("/backend/live/results");
     return ok("ยกเลิกการเผยแพร่แล้ว");
   });
 }

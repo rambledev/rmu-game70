@@ -130,7 +130,7 @@ export function AppShell({ nav, variant, user, logoutAction, children }: AppShel
               <span className={styles.userName}>{user.displayName}</span>
               <span className={styles.userRole}>{user.roleLabel}</span>
             </div>
-            <Link href="/change-password" className="btn btn-ghost btn-icon" title="เปลี่ยนรหัสผ่าน" aria-label="เปลี่ยนรหัสผ่าน">
+            <Link href="/backend/change-password" className="btn btn-ghost btn-icon" title="เปลี่ยนรหัสผ่าน" aria-label="เปลี่ยนรหัสผ่าน">
               <KeyRound size={18} />
             </Link>
             <form action={logoutAction}>

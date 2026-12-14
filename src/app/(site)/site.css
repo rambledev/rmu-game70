@@ -1,0 +1,202 @@
+/* Public site ("/") only. The backend keeps its own stylesheet (src/app/backend/globals.css). */
+@import "tailwindcss" source(none);
+
+/* Only scan the public site, so backend class names never end up here. */
+@source "./";
+@source "../../features/home";
+
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn-style tokens → Tailwind colours (bg-background, text-primary, …) */
+@theme inline {
+  --font-sans: var(--font-line-seed-sans), ui-sans-serif, system-ui, sans-serif;
+  --default-font-family: var(--font-line-seed-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+}
+
+:root {
+  --radius: 0.625rem;
+  --shadow-2xs: 0 1px #0000000d;
+  --shadow-xs: 0 1px 2px 0 #0000000d;
+  --shadow-sm: 0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a;
+  --shadow: 0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a;
+  --shadow-md: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;
+  --shadow-lg: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
+  --shadow-xl: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;
+  --shadow-2xl: 0 25px 50px -12px #00000040;
+}
+
+[data-theme="rmu-games"] {
+  color-scheme: light;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #fff;
+  --card-foreground: #0f172a;
+  --popover: #fff;
+  --popover-foreground: #0f172a;
+  --primary: #065f46;
+  --primary-foreground: #fff;
+  --secondary: #ecfdf5;
+  --secondary-foreground: #064e3b;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #ccfbf1;
+  --accent-foreground: #134e4a;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #64748b;
+  --ring: #0f766e;
+  --games-highlight: #f59e0b;
+  --games-highlight-foreground: #92400e;
+  --games-mascot-surface: #eff6f1;
+  --gradient-primary: linear-gradient(135deg, #065f46, #0f766e);
+  --shadow-soft: 0 4px 20px -8px #065f462e;
+  --shadow-glow: 0 10px 40px -12px #065f4640;
+}
+
+[data-theme="rmu-games"].dark {
+  color-scheme: dark;
+  --background: #090d16;
+  --foreground: #f8fafc;
+  --card: #0d1320;
+  --card-foreground: #f8fafc;
+  --popover: #111827;
+  --popover-foreground: #f8fafc;
+  --primary: #6ee7b7;
+  --primary-foreground: #022c22;
+  --secondary: #18322c;
+  --secondary-foreground: #d1fae5;
+  --muted: #111827;
+  --muted-foreground: #94a3b8;
+  --accent: #134e4a;
+  --accent-foreground: #ccfbf1;
+  --destructive: #f87171;
+  --border: #334155;
+  --input: #64748b;
+  --ring: #f59e0b;
+  --games-highlight: #f59e0b;
+  --games-highlight-foreground: #fbbf24;
+  --games-mascot-surface: #18322c;
+  --gradient-primary: linear-gradient(135deg, #6ee7b7, #5eead4);
+  --shadow-soft: 0 4px 20px -8px #6ee7b72e;
+  --shadow-glow: 0 10px 40px -12px #6ee7b740;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-line-seed-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.625;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ── Custom pieces of the original design ── */
+.public-shell :is(main[id], section[id], div[id="live"], div[id="hub"]) {
+  scroll-margin-top: var(--public-header-offset, 5rem);
+}
+.isan-silk-pattern {
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--primary) 8%, transparent) 1px, transparent 0),
+    linear-gradient(135deg, color-mix(in oklch, var(--primary) 3%, transparent) 25%, transparent 25%),
+    linear-gradient(225deg, color-mix(in oklch, var(--games-highlight) 4%, transparent) 25%, transparent 25%);
+  background-size: 28px 28px, 56px 56px, 56px 56px;
+}
+.uni-identity-card:hover,
+.uni-identity-card:focus-visible {
+  border-color: var(--uni-primary);
+  box-shadow: 0 3px 12px -4px color-mix(in srgb, var(--uni-primary) 35%, transparent);
+}
+.uni-identity-card .uni-colors {
+  background: linear-gradient(to bottom, var(--uni-primary) 60%, var(--uni-secondary) 60%);
+}
+.auto-marquee {
+  --marquee-item-width: 12rem;
+  min-width: 0;
+  padding-block: 0.8rem;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, #0000, #000 3% 97%, #0000);
+}
+.sponsor-marquee { --marquee-item-width: 9rem; }
+.marquee-track {
+  width: max-content;
+  animation: marquee-left var(--marquee-duration) linear infinite;
+  animation-play-state: paused;
+  display: flex;
+}
+.auto-marquee[data-direction="right"] .marquee-track { animation-name: marquee-right; }
+.auto-marquee[data-ready="true"] .marquee-track { will-change: transform; animation-play-state: running; }
+.auto-marquee[data-paused="true"] .marquee-track,
+.auto-marquee:focus-within .marquee-track { animation-play-state: paused; }
+@media (hover: hover) {
+  .auto-marquee:hover .marquee-track { animation-play-state: paused; }
+}
+.marquee-group { flex-shrink: 0; align-items: stretch; gap: 1rem; margin: 0; padding: 0 1rem 0 0; list-style: none; display: flex; }
+.marquee-item { flex: 0 0 var(--marquee-item-width); width: var(--marquee-item-width); min-width: 0; display: flex; }
+.marquee-item > a { width: 100%; }
+.partner-logo svg { max-width: 100%; }
+@media (min-width: 640px) {
+  .auto-marquee { --marquee-item-width: 13rem; }
+  .sponsor-marquee { --marquee-item-width: 11rem; }
+}
+@keyframes marquee-left { 0% { transform: translate(0); } to { transform: translateX(calc(-1 * var(--marquee-distance))); } }
+@keyframes marquee-right { 0% { transform: translateX(calc(-1 * var(--marquee-distance))); } to { transform: translate(0); } }
+.opening-countdown-scroll { scrollbar-width: thin; scrollbar-color: var(--muted-foreground) transparent; }
+
+/* Dialogs (replaces Radix animate-in/out) */
+.site-dialog-overlay { animation: site-fade-in 0.2s ease-out; }
+.site-dialog-content { animation: site-zoom-in 0.2s ease-out; }
+@keyframes site-fade-in { from { opacity: 0; } }
+@keyframes site-zoom-in { from { opacity: 0; transform: translate(-50%, -50%) scale(0.95); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .auto-marquee { overflow: visible; mask-image: none; }
+  .auto-marquee .marquee-track { will-change: auto; width: 100%; animation: none; display: block; transform: none; }
+  .auto-marquee .marquee-group { flex-wrap: wrap; justify-content: center; padding: 0; }
+  .auto-marquee .marquee-group-copy,
+  .marquee-motion-controls { display: none; }
+  .games-home *, .games-home ::before, .games-home ::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

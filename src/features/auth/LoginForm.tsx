@@ -6,7 +6,7 @@ import { ActionForm } from "@/components/forms/ActionForm";
 import { FieldShell } from "@/components/forms/Field";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { loginAction } from "@/features/auth/actions";
-import styles from "@/app/(auth)/auth.module.css";
+import styles from "@/app/backend/(auth)/auth.module.css";
 
 export function LoginForm() {
   const [show, setShow] = useState(false);

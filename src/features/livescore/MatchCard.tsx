@@ -9,7 +9,7 @@ export function MatchCard({ m }: { m: LiveMatchCard }) {
   const ev = m.competition.sportEvent;
   const winner = (id: string | undefined) => (m.status === "FINISHED" && id && id === m.winnerEntryId ? { color: "var(--c-success)" } : undefined);
   return (
-    <Link href={`/live/${ev.id}`} className="card card-pad stack" style={{ gap: 10, textDecoration: "none", color: "inherit", borderColor: m.status === "LIVE" ? "var(--c-gold-400)" : undefined }}>
+    <Link href={`/backend/live/${ev.id}`} className="card card-pad stack" style={{ gap: 10, textDecoration: "none", color: "inherit", borderColor: m.status === "LIVE" ? "var(--c-gold-400)" : undefined }}>
       <div className="row-between small">
         <span className="muted">
           {ev.sport.nameTh} · {ev.nameTh} · {m.stage.name}

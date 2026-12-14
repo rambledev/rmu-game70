@@ -38,7 +38,7 @@ export function SubmitEntriesForm({ rows }: { rows: SubmissionRow[] }) {
         title="ยังไม่มีรายการที่ส่งเข้าร่วม"
         description="เริ่มต้นโดยเลือกชนิดกีฬาและรายการแข่งขันที่ต้องการส่ง"
         action={
-          <Link href="/sports" className="btn btn-primary">
+          <Link href="/backend/sports" className="btn btn-primary">
             ไปหน้ากีฬาที่เปิดแข่งขัน
           </Link>
         }

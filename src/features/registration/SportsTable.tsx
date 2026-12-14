@@ -83,7 +83,7 @@ export function SportsTable({ sports }: { sports: SportRow[] }) {
                         <button type="button" className="btn btn-sm" onClick={() => toggle(s.id)} aria-expanded={open} aria-controls={`events-${s.id}`} disabled={s.eventCount === 0}>
                           {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />} {open ? "ซ่อนรายการย่อย" : "แสดงรายการย่อย"}
                         </button>
-                        <Link href={`/sports/${s.id}`} className="btn btn-sm btn-primary">
+                        <Link href={`/backend/sports/${s.id}`} className="btn btn-sm btn-primary">
                           <Eye size={15} /> ส่งรายการ
                         </Link>
                       </div>

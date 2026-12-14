@@ -13,7 +13,7 @@ async function run(name: string, fn: () => Promise<string>): Promise<ActionResul
   log.start(name);
   try {
     const message = await fn();
-    revalidatePath("/team");
+    revalidatePath("/backend/team");
     log.end(name);
     return ok(message);
   } catch (error) {

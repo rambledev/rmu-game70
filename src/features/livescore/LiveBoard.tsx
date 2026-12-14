@@ -110,8 +110,8 @@ export async function LiveBoard({ params: raw, basePath, streamFirst = false }: 
           {groups.map(({ event: ev, rules, matches, stages }) => (
             <section key={ev.id} className={styles.group}>
               <div className={styles.groupHead}>
-                <Link href={`/live/${ev.id}`}>{ev.sport.nameTh} · {ev.nameTh}</Link>
-                <Link href={`/live/${ev.id}`} className="small" style={{ fontWeight: 500 }}>ตารางคะแนน ›</Link>
+                <Link href={`/backend/live/${ev.id}`}>{ev.sport.nameTh} · {ev.nameTh}</Link>
+                <Link href={`/backend/live/${ev.id}`} className="small" style={{ fontWeight: 500 }}>ตารางคะแนน ›</Link>
               </div>
               {matches.map((m) => {
                 const t = ev.scoringType;

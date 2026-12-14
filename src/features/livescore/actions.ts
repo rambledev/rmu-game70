@@ -55,7 +55,7 @@ export async function saveRankingAction(stageId: string, _prev: unknown, formDat
       if (k.startsWith("score:") && typeof v === "string") scores.set(k.slice(6), v.slice(0, 50));
     }
     await saveRankingScores(user, stageId, scores, status.data);
-    revalidatePath(`/livescore/stage/${stageId}`);
+    revalidatePath(`/backend/livescore/stage/${stageId}`);
     return ok("บันทึกผลเรียบร้อยแล้ว");
   });
 }
@@ -67,7 +67,7 @@ export async function saveScorerAssignmentsAction(userId: string, _prev: unknown
     const ids = z.array(uuidSchema).max(500).safeParse(formData.getAll("eventIds"));
     if (!ids.success) return fail("รายการที่เลือกไม่ถูกต้อง");
     await setScorerAssignments(admin, userId, ids.data);
-    revalidatePath("/admin/users");
+    revalidatePath("/backend/admin/users");
     return ok("บันทึกรายการที่รับผิดชอบเรียบร้อยแล้ว");
   });
 }

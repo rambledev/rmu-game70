@@ -73,7 +73,7 @@ export function AthleteForm({ action, options, defaults, current = {}, cancelHre
           </h2>
         </div>
         <div className="card-body">
-          <PersonFields defaults={defaults} onGenderChange={setGender} onBirthDateChange={setBirthDate} duplicateHref={(id) => `/athletes/${id}`} />
+          <PersonFields defaults={defaults} onGenderChange={setGender} onBirthDateChange={setBirthDate} duplicateHref={(id) => `/backend/athletes/${id}`} />
         </div>
       </section>
 
@@ -88,7 +88,7 @@ export function AthleteForm({ action, options, defaults, current = {}, cancelHre
           <FieldErrorText name="entryIds" />
           {grouped.length === 0 ? (
             <div className="alert alert-warning">
-              ยังไม่มีรายการแข่งขันที่ส่งไว้ กรุณา <Link href="/sports">เลือกรายการแข่งขัน</Link> ก่อนเพิ่มนักกีฬา
+              ยังไม่มีรายการแข่งขันที่ส่งไว้ กรุณา <Link href="/backend/sports">เลือกรายการแข่งขัน</Link> ก่อนเพิ่มนักกีฬา
             </div>
           ) : (
             grouped.map((g) => (

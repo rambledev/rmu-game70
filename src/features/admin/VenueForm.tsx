@@ -115,7 +115,7 @@ export function VenueForm({ action, sports, defaults }: Props) {
         </div>
       </div>
       <div className="card-footer form-actions">
-        <Link href="/admin/venues" className="btn">
+        <Link href="/backend/admin/venues" className="btn">
           <X size={16} /> ยกเลิก
         </Link>
         <SubmitButton>

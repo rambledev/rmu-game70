@@ -50,7 +50,7 @@ export async function updateRegistrationLinkAction(_prev: unknown, formData: For
   if (!op.success) return fail("คำสั่งไม่ถูกต้อง");
   try {
     await updateRegistrationLink(ctx, op.data);
-    revalidatePath("/applications");
+    revalidatePath("/backend/applications");
     log.end("updateRegistrationLinkAction", { op: op.data });
     return ok(op.data === "close" ? "ปิดลิงก์ลงทะเบียนแล้ว" : op.data === "regenerate" ? "สร้างลิงก์ใหม่แล้ว ลิงก์เดิมใช้งานไม่ได้อีก" : "เปิดลิงก์ลงทะเบียนแล้ว");
   } catch (error) {
@@ -70,11 +70,11 @@ export async function decideApplicationsAction(_prev: unknown, formData: FormDat
   try {
     const { ids, status, kind } = parsed.data;
     const count = kind === "official" ? await decideOfficialApplications(ctx, ids, status) : await decideApplications(ctx, ids, status);
-    revalidatePath("/applications");
-    revalidatePath("/athletes");
-    revalidatePath("/officials");
-    revalidatePath("/submissions");
-    revalidatePath("/dashboard");
+    revalidatePath("/backend/applications");
+    revalidatePath("/backend/athletes");
+    revalidatePath("/backend/officials");
+    revalidatePath("/backend/submissions");
+    revalidatePath("/backend/dashboard");
     log.end("decideApplicationsAction", { count, kind });
     return ok(parsed.data.status === "accept" ? `รับเข้าทีมแล้ว ${count} รายการ` : `ไม่รับใบสมัคร ${count} รายการ`);
   } catch (error) {

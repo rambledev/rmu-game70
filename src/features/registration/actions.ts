@@ -20,8 +20,8 @@ export async function saveSportSelectionAction(sportId: string, _prev: unknown, 
   if (!parsed.success) return fromZodError(parsed.error);
   try {
     const result = await saveSportSelection(ctx, parsed.data.sportId, parsed.data.eventIds);
-    revalidatePath("/sports");
-    revalidatePath(`/sports/${sportId}`);
+    revalidatePath("/backend/sports");
+    revalidatePath(`/backend/sports/${sportId}`);
     log.end("saveSportSelectionAction", result);
     if (result.created === 0 && result.withdrawn === 0) return ok("ไม่มีการเปลี่ยนแปลงรายการ");
     const parts = [result.created ? `เพิ่ม ${result.created} รายการ` : "", result.withdrawn ? `ยกเลิก ${result.withdrawn} รายการ` : ""].filter(Boolean);
@@ -42,8 +42,8 @@ export async function submitEntriesAction(_prev: unknown, formData: FormData): P
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "กรุณาเลือกรายการที่ต้องการส่ง");
   try {
     const count = await submitEntries(ctx, parsed.data);
-    revalidatePath("/submissions");
-    revalidatePath("/dashboard");
+    revalidatePath("/backend/submissions");
+    revalidatePath("/backend/dashboard");
     log.end("submitEntriesAction", { count });
     return ok(`ส่งรายการเพื่อตรวจสอบเรียบร้อยแล้ว ${count} รายการ`);
   } catch (error) {

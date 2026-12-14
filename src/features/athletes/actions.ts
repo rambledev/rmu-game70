@@ -14,10 +14,10 @@ import type { StoredFile } from "@/lib/storage";
 const log = createLogger("AthleteActions");
 
 function revalidateAthletes(personId?: string) {
-  revalidatePath("/athletes");
-  revalidatePath("/submissions");
-  revalidatePath("/dashboard");
-  if (personId) revalidatePath(`/athletes/${personId}`);
+  revalidatePath("/backend/athletes");
+  revalidatePath("/backend/submissions");
+  revalidatePath("/backend/dashboard");
+  if (personId) revalidatePath(`/backend/athletes/${personId}`);
 }
 
 export async function createAthleteAction(_prev: unknown, formData: FormData): Promise<ActionResult<{ redirectTo: string }>> {
@@ -31,7 +31,7 @@ export async function createAthleteAction(_prev: unknown, formData: FormData): P
     const personId = await createAthlete(ctx, parsed.data, photo);
     revalidateAthletes(personId);
     log.end("createAthleteAction", { personId });
-    return ok("เพิ่มนักกีฬาเรียบร้อยแล้ว", { redirectTo: `/athletes/${personId}` });
+    return ok("เพิ่มนักกีฬาเรียบร้อยแล้ว", { redirectTo: `/backend/athletes/${personId}` });
   } catch (error) {
     rethrowIfNextError(error);
     log.error("createAthleteAction", "failed", { error, universityId: ctx.universityId });
@@ -51,7 +51,7 @@ export async function updateAthleteAction(personId: string, _prev: unknown, form
     await updateAthlete(ctx, personId, parsed.data, photo);
     revalidateAthletes(personId);
     log.end("updateAthleteAction", { personId });
-    return ok("บันทึกการแก้ไขข้อมูลนักกีฬาเรียบร้อยแล้ว", { redirectTo: `/athletes/${personId}` });
+    return ok("บันทึกการแก้ไขข้อมูลนักกีฬาเรียบร้อยแล้ว", { redirectTo: `/backend/athletes/${personId}` });
   } catch (error) {
     rethrowIfNextError(error);
     log.error("updateAthleteAction", "failed", { error, personId });
@@ -68,7 +68,7 @@ export async function cancelRegistrationAction(_prev: unknown, formData: FormDat
     const personDeleted = await cancelRegistration(ctx, parsed.data);
     revalidateAthletes();
     log.end("cancelRegistrationAction", { personDeleted });
-    return ok("ยกเลิกการลงทะเบียนรายการนี้แล้ว", personDeleted ? { redirectTo: "/athletes" } : undefined);
+    return ok("ยกเลิกการลงทะเบียนรายการนี้แล้ว", personDeleted ? { redirectTo: "/backend/athletes" } : undefined);
   } catch (error) {
     rethrowIfNextError(error);
     log.error("cancelRegistrationAction", "failed", { error });
@@ -84,7 +84,7 @@ export async function deleteAthleteAction(personId: string): Promise<ActionResul
     await deleteAthlete(ctx, personId);
     revalidateAthletes();
     log.end("deleteAthleteAction", { personId });
-    return ok("ลบนักกีฬาออกจากการลงทะเบียนแล้ว", { redirectTo: "/athletes" });
+    return ok("ลบนักกีฬาออกจากการลงทะเบียนแล้ว", { redirectTo: "/backend/athletes" });
   } catch (error) {
     rethrowIfNextError(error);
     log.error("deleteAthleteAction", "failed", { error, personId });
@@ -113,7 +113,7 @@ export async function setPersonEmailAction(personId: string, returnPath: string,
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "รูปแบบอีเมลไม่ถูกต้อง", { email: [parsed.error.issues[0]?.message ?? "รูปแบบอีเมลไม่ถูกต้อง"] });
   try {
     await setPersonEmail(ctx, personId, parsed.data);
-    if (returnPath.startsWith("/athletes/") || returnPath.startsWith("/officials/")) revalidatePath(returnPath);
+    if (returnPath.startsWith("/backend/athletes/") || returnPath.startsWith("/backend/officials/")) revalidatePath(returnPath);
     log.end("setPersonEmailAction", { personId });
     return ok(parsed.data ? `บันทึกอีเมล ${parsed.data} แล้ว` : "ยกเลิกอีเมลเข้าสู่ระบบแล้ว");
   } catch (error) {

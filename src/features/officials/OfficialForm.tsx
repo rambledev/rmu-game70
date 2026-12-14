@@ -35,7 +35,7 @@ export function OfficialForm({ action, sports, defaults, cancelHref }: OfficialF
         <div className="card-body form-grid">
           {sports.length === 0 ? (
             <div className="alert alert-warning span-2">
-              ยังไม่มีชนิดกีฬาที่ส่งรายการไว้ กรุณา <Link href="/sports">ส่งรายการแข่งขัน</Link> ก่อน
+              ยังไม่มีชนิดกีฬาที่ส่งรายการไว้ กรุณา <Link href="/backend/sports">ส่งรายการแข่งขัน</Link> ก่อน
             </div>
           ) : (
             <>

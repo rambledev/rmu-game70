@@ -21,8 +21,8 @@ async function run(name: string, eventId: string, fn: (admin: Awaited<ReturnType
   if (!uuidSchema.safeParse(eventId).success) return fail("ไม่พบรายการแข่งขัน");
   try {
     const result = await fn(admin);
-    revalidatePath(`/admin/competitions/${eventId}`);
-    revalidatePath("/admin/competitions");
+    revalidatePath(`/backend/admin/competitions/${eventId}`);
+    revalidatePath("/backend/admin/competitions");
     log.end(name, { ok: result.ok });
     return result;
   } catch (error) {
@@ -121,7 +121,7 @@ export async function saveSportFormatsAction(sportId: string, _prev: unknown, fo
   if (!parsed.success) return fromZodError(parsed.error, parsed.error.issues[0]?.message);
   try {
     await updateSportFormats(admin, sportId, parsed.data.formats);
-    revalidatePath("/admin/competitions", "layout");
+    revalidatePath("/backend/admin/competitions", "layout");
     log.end("saveSportFormatsAction");
     return ok("บันทึกรูปแบบการแข่งขันที่รองรับแล้ว");
   } catch (error) {
@@ -155,7 +155,7 @@ export async function drawAllAction(eventId: string, _prev: unknown, _formData: 
   void _formData;
   return run("drawAllAction", eventId, async (admin) => {
     const count = await drawAll(admin, eventId);
-    revalidatePath(`/admin/competitions/${eventId}/draw`);
+    revalidatePath(`/backend/admin/competitions/${eventId}/draw`);
     return ok(`จับสลากตำแหน่งที่เหลือแล้ว ${count} ตำแหน่ง`);
   });
 }
@@ -164,7 +164,7 @@ export async function resetDrawAction(eventId: string, _prev: unknown, _formData
   void _formData;
   return run("resetDrawAction", eventId, async (admin) => {
     await resetDraw(admin, eventId);
-    revalidatePath(`/admin/competitions/${eventId}/draw`);
+    revalidatePath(`/backend/admin/competitions/${eventId}/draw`);
     return ok("ล้างผลจับสลากแล้ว ทุกตำแหน่งกลับเป็นว่าง");
   });
 }
@@ -175,8 +175,8 @@ export async function confirmCompetitionAction(eventId: string, _prev: unknown, 
   void _formData;
   return run("confirmCompetitionAction", eventId, async (admin) => {
     await confirmCompetition(admin, eventId);
-    revalidatePath(`/admin/competitions/${eventId}/draw`);
-    revalidatePath("/admin/schedule");
+    revalidatePath(`/backend/admin/competitions/${eventId}/draw`);
+    revalidatePath("/backend/admin/schedule");
     return ok("บันทึกโปรแกรมการแข่งขันแล้ว — ดูได้ที่เมนู “ตารางแข่งขัน”");
   });
 }
@@ -185,8 +185,8 @@ export async function unconfirmCompetitionAction(eventId: string, _prev: unknown
   void _formData;
   return run("unconfirmCompetitionAction", eventId, async (admin) => {
     await unconfirmCompetition(admin, eventId);
-    revalidatePath(`/admin/competitions/${eventId}/draw`);
-    revalidatePath("/admin/schedule");
+    revalidatePath(`/backend/admin/competitions/${eventId}/draw`);
+    revalidatePath("/backend/admin/schedule");
     return ok("ยกเลิกการบันทึกแล้ว — แก้ไขตารางหรือผลจับสลากได้");
   });
 }
@@ -196,7 +196,7 @@ export async function saveSeedsAction(eventId: string, _prev: unknown, formData:
     const ids = formData.getAll("seedIds").filter((v): v is string => typeof v === "string");
     if (!ids.every((v) => uuidSchema.safeParse(v).success)) return fail("ข้อมูลทีมไม่ถูกต้อง");
     await setSeeds(admin, eventId, ids);
-    revalidatePath(`/admin/competitions/${eventId}/draw`);
+    revalidatePath(`/backend/admin/competitions/${eventId}/draw`);
     return ok(ids.length ? `บันทึกทีมวาง ${ids.length} ทีมแล้ว` : "ยกเลิกทีมวางทั้งหมดแล้ว");
   });
 }
@@ -211,8 +211,8 @@ export async function saveMatchScheduleAction(matchId: string, _prev: unknown, f
     const parsed = matchScheduleSchema.safeParse(formDataToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
     await updateMatchSchedule(admin, matchId, parsed.data);
-    revalidatePath("/admin/schedule");
-    revalidatePath("/admin/competitions", "layout");
+    revalidatePath("/backend/admin/schedule");
+    revalidatePath("/backend/admin/competitions", "layout");
     log.end("saveMatchScheduleAction", { matchId });
     return ok("บันทึกเวลาการแข่งขันแล้ว");
   } catch (error) {
@@ -226,15 +226,15 @@ export async function saveEventRulesAction(eventId: string, _prev: unknown, form
   return run("saveEventRulesAction", eventId, async (admin) => {
     if (formData.get("reset") === "1") {
       await updateEventRules(admin, eventId, null);
-      revalidatePath("/admin/schedule");
-      revalidatePath("/admin/rules");
+      revalidatePath("/backend/admin/schedule");
+      revalidatePath("/backend/admin/rules");
       return ok("ใช้กติกาเริ่มต้นของชนิดกีฬาแล้ว");
     }
     const parsed = matchRulesSchema.safeParse(formDataToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
     await updateEventRules(admin, eventId, parsed.data);
-    revalidatePath("/admin/schedule");
-    revalidatePath("/admin/rules");
+    revalidatePath("/backend/admin/schedule");
+    revalidatePath("/backend/admin/rules");
     return ok("บันทึกกติกาการแข่งขันแล้ว");
   });
 }
@@ -244,7 +244,7 @@ export async function autoScheduleAction(eventId: string, _prev: unknown, formDa
     const parsed = autoScheduleSchema.safeParse(formDataToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
     const r = await autoScheduleEvent(admin, eventId, parsed.data);
-    revalidatePath("/admin/schedule");
+    revalidatePath("/backend/admin/schedule");
     return ok(`กำหนดเวลาให้ ${r.count} คู่แล้ว (คู่ละ ${r.slot} นาที)`);
   });
 }

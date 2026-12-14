@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Optimistic gate only: redirects requests without a session cookie to /login.
+ * Optimistic gate only: redirects requests without a session cookie to /backend/login.
  * The real authentication/authorization check happens server-side in the
  * Data Access Layer (src/lib/auth.ts) on every page, action and route handler.
  */
@@ -17,7 +17,7 @@ export function proxy(request: NextRequest) {
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
   if (!hasSession) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = "/backend/login";
     url.search = "";
     return NextResponse.redirect(url);
   }
@@ -25,5 +25,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/dashboard/:path*", "/sports/:path*", "/athletes/:path*", "/officials/:path*", "/submissions/:path*", "/applications/:path*", "/change-password", "/uploads/:path*", "/livescore/:path*", "/results/:path*", "/me/:path*", "/me", "/team/:path*", "/team"],
+  matcher: ["/backend/admin/:path*", "/backend/dashboard/:path*", "/backend/sports/:path*", "/backend/athletes/:path*", "/backend/officials/:path*", "/backend/submissions/:path*", "/backend/applications/:path*", "/backend/change-password", "/uploads/:path*", "/backend/livescore/:path*", "/backend/results/:path*", "/backend/me/:path*", "/backend/me", "/backend/team/:path*", "/backend/team"],
 };

@@ -16,7 +16,7 @@ interface PageHeaderProps {
   homeHref?: string;
 }
 
-export function PageHeader({ title, description, breadcrumbs = [], actions, homeHref = "/dashboard" }: PageHeaderProps) {
+export function PageHeader({ title, description, breadcrumbs = [], actions, homeHref = "/backend/dashboard" }: PageHeaderProps) {
   return (
     <div className={styles.wrap}>
       <nav aria-label="breadcrumb" className={styles.breadcrumb}>

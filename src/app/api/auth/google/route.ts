@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   log.start("GET");
   if (!isGoogleLoginConfigured()) {
     log.warn("GET", "Google login not configured");
-    return NextResponse.redirect(new URL("/login?google=unavailable", request.url));
+    return NextResponse.redirect(new URL("/backend/login?google=unavailable", request.url));
   }
   const { url, cookie } = startGoogleLogin(request.url);
   const res = NextResponse.redirect(url);

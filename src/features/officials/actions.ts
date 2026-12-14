@@ -12,9 +12,9 @@ import { storePhoto } from "@/services/document.service";
 const log = createLogger("OfficialActions");
 
 function revalidateOfficials(id?: string) {
-  revalidatePath("/officials");
-  revalidatePath("/dashboard");
-  if (id) revalidatePath(`/officials/${id}`);
+  revalidatePath("/backend/officials");
+  revalidatePath("/backend/dashboard");
+  if (id) revalidatePath(`/backend/officials/${id}`);
 }
 
 export async function createOfficialAction(_prev: unknown, formData: FormData): Promise<ActionResult<{ redirectTo: string }>> {
@@ -28,7 +28,7 @@ export async function createOfficialAction(_prev: unknown, formData: FormData): 
     const id = await createOfficial(ctx, parsed.data, photo);
     revalidateOfficials(id);
     log.end("createOfficialAction", { id });
-    return ok("เพิ่มผู้ควบคุมทีม/ผู้ฝึกสอนเรียบร้อยแล้ว", { redirectTo: `/officials/${id}` });
+    return ok("เพิ่มผู้ควบคุมทีม/ผู้ฝึกสอนเรียบร้อยแล้ว", { redirectTo: `/backend/officials/${id}` });
   } catch (error) {
     rethrowIfNextError(error);
     log.error("createOfficialAction", "failed", { error });
@@ -48,7 +48,7 @@ export async function updateOfficialAction(officialId: string, _prev: unknown, f
     await updateOfficial(ctx, officialId, parsed.data, photo);
     revalidateOfficials(officialId);
     log.end("updateOfficialAction", { officialId });
-    return ok("บันทึกการแก้ไขเรียบร้อยแล้ว", { redirectTo: `/officials/${officialId}` });
+    return ok("บันทึกการแก้ไขเรียบร้อยแล้ว", { redirectTo: `/backend/officials/${officialId}` });
   } catch (error) {
     rethrowIfNextError(error);
     log.error("updateOfficialAction", "failed", { error, officialId });
@@ -64,7 +64,7 @@ export async function deleteOfficialAction(officialId: string): Promise<ActionRe
     await deleteOfficial(ctx, officialId);
     revalidateOfficials();
     log.end("deleteOfficialAction", { officialId });
-    return ok("ลบรายชื่อเรียบร้อยแล้ว", { redirectTo: "/officials" });
+    return ok("ลบรายชื่อเรียบร้อยแล้ว", { redirectTo: "/backend/officials" });
   } catch (error) {
     rethrowIfNextError(error);
     log.error("deleteOfficialAction", "failed", { error, officialId });

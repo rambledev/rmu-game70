@@ -100,7 +100,7 @@ export function SportSelectionForm({ action, events, sportOpen }: Props) {
           })}
         </ul>
         <div className="card-footer row-between">
-          <Link href="/submissions" className="btn btn-ghost">
+          <Link href="/backend/submissions" className="btn btn-ghost">
             <ClipboardList size={16} /> ดูรายการที่ส่ง
           </Link>
           <div className="row">

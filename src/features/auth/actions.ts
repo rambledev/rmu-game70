@@ -26,7 +26,7 @@ export async function loginAction(_prev: unknown, formData: FormData): Promise<A
   try {
     const { ipAddress } = await getRequestMeta();
     const result = await login(parsed.data.username, parsed.data.password, parsed.data.remember === "on", ipAddress);
-    destination = result.mustChangePassword ? "/change-password" : homePathFor(result);
+    destination = result.mustChangePassword ? "/backend/change-password" : homePathFor(result);
     log.end("loginAction", { destination });
   } catch (error) {
     rethrowIfNextError(error);
@@ -43,10 +43,10 @@ export async function quickLoginAction(formData: FormData): Promise<void> {
   log.start("quickLoginAction", { username, personId });
   if (!isQuickLoginEnabled()) {
     log.warn("quickLoginAction", "called while QUICK_LOGIN is disabled", { username, personId });
-    redirect("/login");
+    redirect("/backend/login");
   }
   if (personId) {
-    let destination = "/login?google=norole";
+    let destination = "/backend/login?google=norole";
     try {
       const { userId, role } = await accountForPersonId(personId);
       await createSession(userId, false);
@@ -61,7 +61,7 @@ export async function quickLoginAction(formData: FormData): Promise<void> {
   const user = await prisma.user.findFirst({ where: { username, status: "ACTIVE", deletedAt: null } });
   if (!user) {
     log.warn("quickLoginAction", "account not found or inactive", { username });
-    redirect("/login");
+    redirect("/backend/login");
   }
   await createSession(user.id, false);
   await writeAudit({ userId: user.id, universityId: user.universityId, action: "LOGIN_QUICK", entityType: "User", entityId: user.id });
@@ -75,7 +75,7 @@ export async function logoutAction(): Promise<void> {
   await destroySession();
   if (user) await writeAudit({ userId: user.id, universityId: user.universityId, action: "LOGOUT", entityType: "User", entityId: user.id });
   log.end("logoutAction", { userId: user?.id });
-  redirect("/login");
+  redirect("/backend/login");
 }
 
 export async function changePasswordAction(_prev: unknown, formData: FormData): Promise<ActionResult<{ redirectTo: string }>> {

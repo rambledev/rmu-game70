@@ -162,18 +162,18 @@ export function isUniversityRole(role: Role): boolean {
 }
 
 export function homePathFor(user: Pick<SessionUser, "role">): string {
-  if (isAdminRole(user.role)) return "/admin";
-  if (user.role === "RESULT_EDITOR") return "/results";
-  if (user.role === "ATHLETE") return "/me";
-  if (user.role === "TEAM_MANAGER") return "/team";
-  return user.role === "LIVESCORE" ? "/livescore" : "/dashboard";
+  if (isAdminRole(user.role)) return "/backend/admin";
+  if (user.role === "RESULT_EDITOR") return "/backend/results";
+  if (user.role === "ATHLETE") return "/backend/me";
+  if (user.role === "TEAM_MANAGER") return "/backend/team";
+  return user.role === "LIVESCORE" ? "/backend/livescore" : "/backend/dashboard";
 }
 
 /** Requires any signed-in user. Forces the first-login password change. */
 export async function requireUser(options: { allowPasswordChange?: boolean } = {}): Promise<SessionUser> {
   const user = await getSessionUser();
-  if (!user) redirect("/login");
-  if (user.mustChangePassword && !options.allowPasswordChange && !isQuickLoginEnabled()) redirect("/change-password");
+  if (!user) redirect("/backend/login");
+  if (user.mustChangePassword && !options.allowPasswordChange && !isQuickLoginEnabled()) redirect("/backend/change-password");
   return user;
 }
 
@@ -195,7 +195,7 @@ export async function requireUniversity(): Promise<UniversityContext> {
   const user = await requireUser();
   if (!isUniversityRole(user.role) || !user.universityId) {
     log.warn("requireUniversity", "non-university attempted university access", { userId: user.id, role: user.role });
-    redirect(isUniversityRole(user.role) ? "/login" : homePathFor(user));
+    redirect(isUniversityRole(user.role) ? "/backend/login" : homePathFor(user));
   }
   return { user, universityId: user.universityId };
 }

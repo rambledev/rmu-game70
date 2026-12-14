@@ -8,7 +8,7 @@ import { accountForVerifiedEmail } from "@/services/person-login.service";
 const log = createLogger("GoogleCallbackRoute");
 
 const back = (request: NextRequest, reason: string) => {
-  const res = NextResponse.redirect(new URL(`/login?google=${reason}`, request.url));
+  const res = NextResponse.redirect(new URL(`/backend/login?google=${reason}`, request.url));
   res.cookies.delete({ name: OAUTH_COOKIE, path: "/api/auth/google" });
   return res;
 };

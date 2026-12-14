@@ -46,8 +46,8 @@ export async function saveUniversityAction(id: string | null, _prev: unknown, fo
     const parsed = universitySchema.safeParse(formDataToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
     await saveUniversity(admin, id, parsed.data);
-    revalidatePath("/admin/universities");
-    return ok(id ? "บันทึกข้อมูลมหาวิทยาลัยเรียบร้อยแล้ว" : "เพิ่มมหาวิทยาลัยเรียบร้อยแล้ว", { redirectTo: "/admin/universities" });
+    revalidatePath("/backend/admin/universities");
+    return ok(id ? "บันทึกข้อมูลมหาวิทยาลัยเรียบร้อยแล้ว" : "เพิ่มมหาวิทยาลัยเรียบร้อยแล้ว", { redirectTo: "/backend/admin/universities" });
   });
 }
 
@@ -57,7 +57,7 @@ export async function toggleUniversityAction(_prev: unknown, formData: FormData)
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบมหาวิทยาลัย");
     const active = await toggleUniversityActive(admin, id.data);
-    revalidatePath("/admin/universities");
+    revalidatePath("/backend/admin/universities");
     return ok(active ? "เปิดใช้งานมหาวิทยาลัยแล้ว" : "ปิดใช้งานมหาวิทยาลัยแล้ว (บัญชีที่เกี่ยวข้องจะถูกออกจากระบบ)");
   });
 }
@@ -70,7 +70,7 @@ export async function createUserAction(_prev: unknown, formData: FormData): Prom
     const parsed = createUserSchema.safeParse(formDataToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
     const creds = await createUser(admin, parsed.data);
-    revalidatePath("/admin/users");
+    revalidatePath("/backend/admin/users");
     return ok("สร้างบัญชีผู้ใช้เรียบร้อยแล้ว", creds);
   });
 }
@@ -81,7 +81,7 @@ export async function resetPasswordAction(_prev: unknown, formData: FormData): P
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบบัญชีผู้ใช้");
     const creds = await resetUserPassword(admin, id.data);
-    revalidatePath("/admin/users");
+    revalidatePath("/backend/admin/users");
     return ok("รีเซ็ตรหัสผ่านเรียบร้อยแล้ว", creds);
   });
 }
@@ -92,7 +92,7 @@ export async function toggleUserStatusAction(_prev: unknown, formData: FormData)
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบบัญชีผู้ใช้");
     const status = await toggleUserStatus(admin, id.data);
-    revalidatePath("/admin/users");
+    revalidatePath("/backend/admin/users");
     return ok(status === "ACTIVE" ? "เปิดใช้งานบัญชีแล้ว" : "ระงับการใช้งานบัญชีแล้ว");
   });
 }
@@ -106,8 +106,8 @@ export async function saveSportAction(id: string | null, _prev: unknown, formDat
     const parsed = sportSchema.safeParse(formDataToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
     const sport = await saveSport(admin, id, parsed.data);
-    revalidatePath("/admin/sports");
-    return ok(id ? "บันทึกข้อมูลชนิดกีฬาเรียบร้อยแล้ว" : "เพิ่มชนิดกีฬาเรียบร้อยแล้ว", { redirectTo: `/admin/sports/${sport.id}` });
+    revalidatePath("/backend/admin/sports");
+    return ok(id ? "บันทึกข้อมูลชนิดกีฬาเรียบร้อยแล้ว" : "เพิ่มชนิดกีฬาเรียบร้อยแล้ว", { redirectTo: `/backend/admin/sports/${sport.id}` });
   });
 }
 
@@ -117,8 +117,8 @@ export async function toggleSportAction(_prev: unknown, formData: FormData): Pro
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบชนิดกีฬา");
     const open = await toggleSportOpen(admin, id.data);
-    revalidatePath("/admin/sports");
-    revalidatePath(`/admin/sports/${id.data}`);
+    revalidatePath("/backend/admin/sports");
+    revalidatePath(`/backend/admin/sports/${id.data}`);
     return ok(open ? "เปิดรับสมัครชนิดกีฬาแล้ว" : "ปิดรับสมัครชนิดกีฬาแล้ว");
   });
 }
@@ -129,8 +129,8 @@ export async function deleteSportAction(_prev: unknown, formData: FormData): Pro
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบชนิดกีฬา");
     await deleteSport(admin, id.data);
-    revalidatePath("/admin/sports");
-    return ok("ลบชนิดกีฬาเรียบร้อยแล้ว", { redirectTo: "/admin/sports" });
+    revalidatePath("/backend/admin/sports");
+    return ok("ลบชนิดกีฬาเรียบร้อยแล้ว", { redirectTo: "/backend/admin/sports" });
   });
 }
 
@@ -141,10 +141,10 @@ export async function saveEventAction(id: string | null, _prev: unknown, formDat
     const parsed = sportEventSchema.safeParse(formDataToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
     const ev = await saveEvent(admin, id, parsed.data);
-    revalidatePath("/admin/events");
-    revalidatePath("/admin/sports");
-    revalidatePath(`/admin/sports/${ev.sportId}`);
-    return ok(id ? "บันทึกรายการแข่งขันเรียบร้อยแล้ว" : "เพิ่มรายการแข่งขันเรียบร้อยแล้ว", { redirectTo: `/admin/sports/${ev.sportId}` });
+    revalidatePath("/backend/admin/events");
+    revalidatePath("/backend/admin/sports");
+    revalidatePath(`/backend/admin/sports/${ev.sportId}`);
+    return ok(id ? "บันทึกรายการแข่งขันเรียบร้อยแล้ว" : "เพิ่มรายการแข่งขันเรียบร้อยแล้ว", { redirectTo: `/backend/admin/sports/${ev.sportId}` });
   });
 }
 
@@ -154,9 +154,9 @@ export async function toggleEventAction(_prev: unknown, formData: FormData): Pro
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบรายการแข่งขัน");
     const { isOpen, sportId } = await toggleEventOpen(admin, id.data);
-    revalidatePath("/admin/events");
-    revalidatePath("/admin/sports");
-    revalidatePath(`/admin/sports/${sportId}`);
+    revalidatePath("/backend/admin/events");
+    revalidatePath("/backend/admin/sports");
+    revalidatePath(`/backend/admin/sports/${sportId}`);
     return ok(isOpen ? "เปิดรับสมัครรายการแล้ว" : "ปิดรับสมัครรายการแล้ว");
   });
 }
@@ -167,9 +167,9 @@ export async function deleteEventAction(_prev: unknown, formData: FormData): Pro
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบรายการแข่งขัน");
     const sportId = await deleteEvent(admin, id.data);
-    revalidatePath("/admin/events");
-    revalidatePath("/admin/sports");
-    revalidatePath(`/admin/sports/${sportId}`);
+    revalidatePath("/backend/admin/events");
+    revalidatePath("/backend/admin/sports");
+    revalidatePath(`/backend/admin/sports/${sportId}`);
     return ok("ลบรายการแข่งขันเรียบร้อยแล้ว");
   });
 }
@@ -183,7 +183,7 @@ export async function reviewAction(target: ReviewTarget, _prev: unknown, formDat
     const parsed = reviewSchema.safeParse(formDataToObject(formData, ["ids"]));
     if (!parsed.success) return fromZodError(parsed.error, parsed.error.issues[0]?.message);
     const count = await reviewRecords(admin, target, parsed.data);
-    revalidatePath("/admin", "layout");
+    revalidatePath("/backend/admin", "layout");
     return ok(`บันทึกผลการตรวจสอบเรียบร้อยแล้ว ${count} รายการ`);
   });
 }
@@ -196,7 +196,7 @@ export async function deleteDocumentAction(_prev: unknown, formData: FormData): 
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบเอกสาร");
     await deleteDocumentAdmin(admin, id.data);
-    revalidatePath("/admin/documents");
+    revalidatePath("/backend/admin/documents");
     return ok("ลบเอกสารเรียบร้อยแล้ว");
   });
 }
@@ -223,8 +223,8 @@ export async function saveVenueAction(id: string | null, _prev: unknown, formDat
     const file = formData.get("image");
     const image = file instanceof File && file.size > 0 ? file : null;
     await saveVenue(admin, id, parsed.data, image);
-    revalidatePath("/admin/venues");
-    return ok(id ? "บันทึกข้อมูลสนามเรียบร้อยแล้ว" : "เพิ่มสนามแข่งขันเรียบร้อยแล้ว", { redirectTo: "/admin/venues" });
+    revalidatePath("/backend/admin/venues");
+    return ok(id ? "บันทึกข้อมูลสนามเรียบร้อยแล้ว" : "เพิ่มสนามแข่งขันเรียบร้อยแล้ว", { redirectTo: "/backend/admin/venues" });
   });
 }
 
@@ -234,7 +234,7 @@ export async function deleteVenueAction(_prev: unknown, formData: FormData): Pro
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบสนามแข่งขัน");
     await deleteVenue(admin, id.data);
-    revalidatePath("/admin/venues");
+    revalidatePath("/backend/admin/venues");
     return ok("ลบสนามแข่งขันเรียบร้อยแล้ว");
   });
 }
@@ -247,7 +247,7 @@ export async function addCoordinatorAction(_prev: unknown, formData: FormData): 
     const parsed = coordinatorSchema.safeParse(formDataToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
     await addCoordinator(admin, parsed.data);
-    revalidatePath("/admin/coordinators");
+    revalidatePath("/backend/admin/coordinators");
     return ok(`เพิ่มผู้ประสานงาน ${parsed.data.email} แล้ว`);
   });
 }
@@ -258,7 +258,7 @@ export async function deleteCoordinatorAction(_prev: unknown, formData: FormData
     const id = parseId(formData.get("id"));
     if (!id.success) return fail("ไม่พบผู้ประสานงาน");
     await removeCoordinator(admin, id.data);
-    revalidatePath("/admin/coordinators");
+    revalidatePath("/backend/admin/coordinators");
     return ok("ลบผู้ประสานงานแล้ว");
   });
 }
@@ -274,8 +274,8 @@ export async function saveStreamAction(kind: "match" | "stage", id: string, _pre
     if (url.length > 500) return fail("ลิงก์ยาวเกินไป", { streamUrl: ["ลิงก์ยาวเกินไป"] });
     if (url && !isStreamUrl(url)) return fail("กรุณาใส่ลิงก์ที่ขึ้นต้นด้วย https://", { streamUrl: ["กรุณาใส่ลิงก์ที่ขึ้นต้นด้วย https://"] });
     await setStreamUrl(admin, kind, id, url || null);
-    revalidatePath("/admin/streams");
-    revalidatePath("/live");
+    revalidatePath("/backend/admin/streams");
+    revalidatePath("/backend/live");
     return ok(url ? "บันทึกลิงก์ถ่ายทอดสดแล้ว" : "ลบลิงก์ถ่ายทอดสดแล้ว");
   });
 }
@@ -289,8 +289,8 @@ export async function saveEventMedalsAction(eventId: string, _prev: unknown, for
     const parsed = eventMedalsSchema.safeParse(formDataToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error, parsed.error.issues[0].message);
     await saveEventMedals(admin, eventId, parsed.data);
-    revalidatePath("/admin/medals");
-    revalidatePath("/live/medals");
+    revalidatePath("/backend/admin/medals");
+    revalidatePath("/backend/live/medals");
     return ok("บันทึกเหรียญรางวัลแล้ว");
   });
 }

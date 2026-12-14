@@ -29,7 +29,7 @@ export function UniversityForm({ action, defaults }: Props) {
         </div>
       </div>
       <div className="card-footer form-actions">
-        <Link href="/admin/universities" className="btn">
+        <Link href="/backend/admin/universities" className="btn">
           <X size={16} /> ยกเลิก
         </Link>
         <SubmitButton>
