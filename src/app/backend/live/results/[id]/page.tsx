@@ -30,7 +30,7 @@ export default async function PublicResultPage({ params }: Params) {
     <>
       <div className="row-between">
         <Link href="/backend/live/results" className="btn"><ArrowLeft size={16} /> ผลการแข่งขันทั้งหมด</Link>
-        <ShareButton title={`ผลการแข่งขัน ${s.sport} ${s.event} · TAKSILA GAMES 2027`} />
+        <ShareButton title={`ผลการแข่งขัน ${s.sport} ${s.event} · TAKASILA GAMES 2027`} />
       </div>
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 380px), 1fr))", gap: 16, alignItems: "start" }}>
         <section className="card card-pad stack" style={{ gap: 10 }}>

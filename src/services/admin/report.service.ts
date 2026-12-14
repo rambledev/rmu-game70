@@ -123,7 +123,7 @@ export async function buildExport(admin: SessionUser, type: ExportType): Promise
 
   await writeAudit({ userId: admin.id, action: "EXPORT_CSV", entityType: "Report", entityId: type, details: { rows: rows.length - 1 } });
   const stamp = new Date().toISOString().slice(0, 10);
-  const result = { filename: `taksila2027-${type}-${stamp}.csv`, body: csv(rows) };
+  const result = { filename: `takasila2027-${type}-${stamp}.csv`, body: csv(rows) };
   log.end("buildExport", { type, rows: rows.length - 1 });
   return result;
 }

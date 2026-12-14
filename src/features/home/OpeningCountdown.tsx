@@ -88,7 +88,7 @@ export function OpeningCountdown() {
                 </svg>
               </div>
               <div className="min-w-0 [overflow-wrap:anywhere]">
-                <p className="font-mono text-[11px] font-bold tracking-wider text-primary uppercase">RMU GAMES 47 · MAHA SARAKHAM 2027</p>
+                <p className="font-mono text-[11px] font-bold tracking-wider text-primary uppercase">TAKASILA GAMES 2027 · MAHA SARAKHAM</p>
                 <p className="mt-0.5 text-xs font-medium text-muted-foreground">{t("กีฬานักศึกษามหาวิทยาลัยราชภัฏภาคตะวันออกเฉียงเหนือ ครั้งที่ 47", "47th Northeastern Rajabhat University Student Games")}</p>
               </div>
             </div>
@@ -136,9 +136,6 @@ export function OpeningCountdown() {
               <div className="mt-4 flex flex-col gap-2 sm:mt-5 sm:flex-row sm:items-center sm:gap-2.5">
                 <button type="button" autoFocus onClick={() => close()} className="inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-150 hover:bg-primary sm:flex-1">
                   <span>{t("เข้าสู่เว็บไซต์", "Enter Website")}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </button>
-                <button type="button" onClick={() => close(() => document.getElementById("timeline")?.scrollIntoView({ behavior: "smooth" }))} className="inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-border/90 bg-card/90 px-4 py-2 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-border hover:bg-card hover:text-primary sm:flex-1 dark:border-border dark:bg-muted/90">
-                  <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{t("ดูกำหนดการ", "View Schedule")}</span>
                 </button>
               </div>
               <div className="mt-3.5 flex items-center justify-center sm:justify-start">

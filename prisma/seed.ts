@@ -1,5 +1,5 @@
 /**
- * TAKSILA GAMES 2027 — idempotent seed script.
+ * TAKASILA GAMES 2027 — idempotent seed script.
  *
  *  - Upserts master data (universities, sports, events, settings).
  *  - Creates accounts ONLY if they do not exist. New accounts get a random
@@ -36,7 +36,7 @@ interface NewCredential {
 async function seedSettings() {
   log("seedSettings", "START");
   const defaults: { key: string; value: boolean | string | number; description: string }[] = [
-    { key: "announcement", value: "ระบบเปิดรับลงทะเบียน TAKSILA GAMES 2027", description: "ประกาศบนหน้า Dashboard" },
+    { key: "announcement", value: "ระบบเปิดรับลงทะเบียน TAKASILA GAMES 2027", description: "ประกาศบนหน้า Dashboard" },
     { key: "max_upload_mb", value: 2, description: "ขนาดไฟล์อัปโหลดสูงสุด (MB)" },
   ];
   for (const s of defaults) {

@@ -194,7 +194,7 @@ export function SelfRegisterForm({ action, universityName, options, officialSpor
         <div className="card-body stack">
           <div className="small" style={{ background: "var(--c-surface-2)", border: "1px solid var(--c-border)", borderRadius: 10, padding: "14px 16px", maxHeight: 260, overflowY: "auto", lineHeight: 1.8 }}>
             <p>
-              ข้าพเจ้ายินยอมให้ <strong>{universityName}</strong> และคณะกรรมการจัดการแข่งขัน <strong>“ตักสิลาเกมส์ 2570” (TAKSILA GAMES 2027)</strong> โดยมหาวิทยาลัยราชภัฏมหาสารคามในฐานะเจ้าภาพ
+              ข้าพเจ้ายินยอมให้ <strong>{universityName}</strong> และคณะกรรมการจัดการแข่งขัน <strong>“ตักสิลาเกมส์ 2570” (TAKASILA GAMES 2027)</strong> โดยมหาวิทยาลัยราชภัฏมหาสารคามในฐานะเจ้าภาพ
               เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคลของข้าพเจ้า ได้แก่ ชื่อ-นามสกุล เลขประจำตัวประชาชน เพศ วันเดือนปีเกิด เบอร์โทรศัพท์ รูปถ่าย และเอกสารหลักฐานการเป็นบุคลากร
             </p>
             <p style={{ marginTop: 8 }}>

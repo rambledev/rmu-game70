@@ -6,7 +6,7 @@ import { LogoMark } from "@/components/layout/Logo";
 import "./backend/globals.css";
 
 
-export const metadata: Metadata = { title: "ไม่พบหน้าที่ต้องการ | TAKSILA GAMES 2027", robots: { index: false } };
+export const metadata: Metadata = { title: "ไม่พบหน้าที่ต้องการ | TAKASILA GAMES 2027", robots: { index: false } };
 
 /** 404 for URLs that match no route (the app has two root layouts: "/" and "/backend"). */
 export default function GlobalNotFound() {

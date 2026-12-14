@@ -6,7 +6,7 @@ import "./globals.css";
 
 
 export const metadata: Metadata = {
-  title: { default: "TAKSILA GAMES 2027 | ระบบลงทะเบียนการแข่งขันกีฬา", template: "%s | TAKSILA GAMES 2027" },
+  title: { default: "TAKASILA GAMES 2027 | ระบบลงทะเบียนการแข่งขันกีฬา", template: "%s | TAKASILA GAMES 2027" },
   description: "ระบบลงทะเบียนการแข่งขันกีฬามหาวิทยาลัยราชภัฏกลุ่มภาคตะวันออกเฉียงเหนือ เจ้าภาพ มหาวิทยาลัยราชภัฏมหาสารคาม",
   robots: { index: false, follow: false },
   icons: {

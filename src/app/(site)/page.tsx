@@ -1,5 +1,4 @@
 import { getHomeData } from "@/services/home.service";
-import { todayInBangkok } from "@/services/live.service";
 import { SiteHeader, SkipLink } from "@/features/home/SiteHeader";
 import { Hero } from "@/features/home/Hero";
 import { Hub } from "@/features/home/Hub";
@@ -8,7 +7,6 @@ import { BroadcastSection } from "@/features/home/BroadcastSection";
 import { MedalsSection } from "@/features/home/MedalsSection";
 import { SportsSection } from "@/features/home/SportsSection";
 import { VenuesSection } from "@/features/home/VenuesSection";
-import { TimelineSection } from "@/features/home/TimelineSection";
 import { NewsSection } from "@/features/home/NewsSection";
 import { MediaSection } from "@/features/home/MediaSection";
 import { UniversitiesPartners } from "@/features/home/UniversitiesPartners";
@@ -36,7 +34,6 @@ export default async function HomePage() {
             <MedalsSection universities={data.universities} medals={data.medals} sports={sportOptions} />
             <SportsSection sports={data.sports} />
             <VenuesSection venues={data.venues} />
-            <TimelineSection today={todayInBangkok()} />
             <NewsSection />
             <MediaSection />
             <UniversitiesPartners universities={data.universities} />

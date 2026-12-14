@@ -52,7 +52,7 @@ const NAV: NavGroup[] = [
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const user = await requireAdmin();
   return (
-    <AppShell nav={NAV} variant="admin" user={{ displayName: user.displayName, roleLabel: ROLE_LABEL[user.role], orgName: "TAKSILA GAMES 2027 · ส่วนกลาง" }} logoutAction={logoutAction}>
+    <AppShell nav={NAV} variant="admin" user={{ displayName: user.displayName, roleLabel: ROLE_LABEL[user.role], orgName: "TAKASILA GAMES 2027 · ส่วนกลาง" }} logoutAction={logoutAction}>
       {children}
     </AppShell>
   );

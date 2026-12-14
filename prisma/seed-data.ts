@@ -1,5 +1,5 @@
 /**
- * Master data for TAKSILA GAMES 2027.
+ * Master data for TAKASILA GAMES 2027.
  * Initial sports & events; after seeding, the database (Admin panel) is the source of truth.
  */
 

@@ -1,4 +1,4 @@
-// TAKSILA GAMES 2027 — Registration System
+// TAKASILA GAMES 2027 — Registration System
 // Prisma ORM 7 + PostgreSQL 17
 
 generator client {

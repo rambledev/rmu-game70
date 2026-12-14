@@ -78,7 +78,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <Trophy size={16} /> ระบบลงทะเบียนการแข่งขัน
           </span>
           <h2 className={styles.heroTitle}>
-            TAKSILA GAMES <span>2027</span>
+            TAKASILA GAMES <span>2027</span>
           </h2>
           <p className={styles.heroText}>
             การแข่งขันกีฬามหาวิทยาลัยราชภัฏกลุ่มภาคตะวันออกเฉียงเหนือ

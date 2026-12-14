@@ -1,7 +1,7 @@
 /**
  * Static content of the public home page (texts, images and colours from the original site design).
  * Live data (fixtures, medals, sports, venues, universities) comes from the database instead.
- * shortcut: news / gallery / timeline / contact are hard-coded; move them to the database when staff need to edit them.
+ * shortcut: news / gallery / contact are hard-coded; move them to the database when staff need to edit them.
  */
 import type { Bi } from "./i18n";
 
@@ -9,8 +9,8 @@ import type { Bi } from "./i18n";
 export const DEMO_NOTICE = true;
 
 export const EVENT = {
-  brand: "Rajabhat Games 47",
-  brandSub: "RMU 2027",
+  brand: "ตักสิลาเกมส์",
+  brandSub: "TAKASILA GAMES 2027",
   title: { th: "กีฬานักศึกษามหาวิทยาลัยราชภัฏ กลุ่มภาคตะวันออกเฉียงเหนือ", en: "47th Northeastern Rajabhat University" },
   edition: { th: "ครั้งที่ 47", en: "Student Games" },
   dates: { th: "18–27 มกราคม 2570", en: "18–27 January 2027" },
@@ -81,57 +81,6 @@ export function venuePhoto(name: string): string {
   return "/assets/games/venues/venue-rmu-main-stadium.jpg";
 }
 
-export const TIMELINE: { from: string; to: string; label: Bi; title: Bi; detail: Bi; place: Bi }[] = [
-  {
-    from: "2026-10-01", to: "2026-11-15",
-    label: { th: "1 ต.ค. – 15 พ.ย. 2569", en: "1 Oct – 15 Nov 2026" },
-    title: { th: "เปิดรับสมัครและส่งรายชื่อนักกีฬา", en: "Athlete & Team Registration Opens" },
-    detail: { th: "มหาวิทยาลัยราชภัฏทั้ง 11 แห่ง ส่งรายชื่อนักกีฬา ผู้ฝึกสอน และเจ้าหน้าที่ทีมผ่านระบบลงทะเบียนกลางดิจิทัลพร้อมยืนยันสถานภาพนักศึกษา", en: "All 11 Northeastern Rajabhat Universities submit verified athlete rosters, coaches, and delegation officials through the central registration portal." },
-    place: { th: "ระบบลงทะเบียนออนไลน์ RMU", en: "RMU Digital Portal" },
-  },
-  {
-    from: "2026-11-16", to: "2026-11-30",
-    label: { th: "16 – 30 พ.ย. 2569", en: "16 – 30 Nov 2026" },
-    title: { th: "ปิดรับสมัครและตรวจสอบคุณสมบัติ", en: "Registration Closes & Eligibility Audit" },
-    detail: { th: "คณะอนุกรรมการฝ่ายทะเบียนตรวจสอบคุณสมบัติและออกบัตรประจำตัวนักกีฬาดิจิทัล (Smart Accreditation Pass) สำหรับเข้าสนามแข่งขันทุกแห่ง", en: "Eligibility committee audits credentials and issues digital Smart Accreditation Passes required for venue access across Maha Sarakham." },
-    place: { th: "กองอำนวยการ มรภ.มหาสารคาม", en: "RMU Accreditation Center" },
-  },
-  {
-    from: "2026-12-18", to: "2026-12-20",
-    label: { th: "18 – 20 ธ.ค. 2569", en: "18 – 20 Dec 2026" },
-    title: { th: "ประชุมผู้จัดการทีมและจับสลากแบ่งสาย", en: "Team Manager Meeting & Official Draw" },
-    detail: { th: "ประชุมชี้แจงกติกาการแข่งขัน 18 ชนิดกีฬา จับสลากแบ่งสายอย่างเป็นทางการ พร้อมถ่ายทอดสดประกาศสายการแข่งขันสู่สาธารณะ", en: "Technical briefing across all 18 sports, official tournament draw ceremony, and live publication of group brackets." },
-    place: { th: "หอประชุมเฉลิมพระเกียรติ 80 พรรษา", en: "80th Anniversary Auditorium" },
-  },
-  {
-    from: "2027-01-18", to: "2027-01-18",
-    label: { th: "18 ม.ค. 2570", en: "18 Jan 2027" },
-    title: { th: "พิธีเปิดการแข่งขันอย่างเป็นทางการ", en: "Official Opening Ceremony" },
-    detail: { th: 'ขบวนพาเหรดนักศึกษาทั้ง 11 สถาบัน การแสดงศิลปวัฒนธรรมร่วมสมัย "Isan Spirit, Beyond Boundaries" และพิธีจุดคบเพลิงการแข่งขันครั้งที่ 47', en: 'Parade of 11 Rajabhat delegations, contemporary Isan cultural showcase "Isan Spirit, Beyond Boundaries", and lighting of the 47th Games cauldron.' },
-    place: { th: "สนามกีฬากลาง มรภ.มหาสารคาม", en: "RMU Central Stadium" },
-  },
-  {
-    from: "2027-01-18", to: "2027-01-26",
-    label: { th: "18 – 26 ม.ค. 2570", en: "18 – 26 Jan 2027" },
-    title: { th: "ช่วงการแข่งขันกีฬาทุกประเภท", en: "Main Competition Period" },
-    detail: { th: "ชิงชัยกว่า 250 รายการแข่งขัน จาก 18 ชนิดกีฬา ครอบคลุม 15 สนามมาตรฐาน พร้อมรายงานผลคะแนนสดและตารางเหรียญแบบเรียลไทม์", en: "Over 250 medal events across 18 sports and 15 certified venues with live courtside scoring and real-time medal analytics." },
-    place: { th: "15 สนามแข่งขัน จ.มหาสารคาม", en: "15 Venues across Maha Sarakham" },
-  },
-  {
-    from: "2027-01-24", to: "2027-01-24",
-    label: { th: "24 ม.ค. 2570", en: "24 Jan 2027" },
-    title: { th: "งานเลี้ยงต้อนรับและสานสัมพันธ์อีสาน", en: "Isan Cultural & Friendship Night" },
-    detail: { th: "ค่ำคืนแห่งมิตรภาพเหนือชัยชนะ แลกเปลี่ยนศิลปวัฒนธรรมพื้นถิ่นอีสาน ดนตรีแคนร่วมสมัย และอาหารท้องถิ่นมหาสารคามสำหรับคณะผู้บริหารและนักกีฬา", en: "An evening celebrating Friendship Beyond Victory with contemporary Khaen music, Isan arts, and regional cuisine for athletes and university leaders." },
-    place: { th: "ลานวัฒนธรรม มรภ.มหาสารคาม", en: "RMU Cultural Plaza" },
-  },
-  {
-    from: "2027-01-27", to: "2027-01-27",
-    label: { th: "27 ม.ค. 2570", en: "27 Jan 2027" },
-    title: { th: "พิธีปิดการแข่งขันและส่งมอบธงเจ้าภาพครั้งที่ 48", en: "Closing Ceremony & 48th Host Flag Handover" },
-    detail: { th: "มอบถ้วยรางวัลคะแนนรวมและรางวัลมารยาทยอดเยี่ยม พิธีดับไฟในกระถางคบเพลิง และส่งมอบธงการแข่งขันสู่เจ้าภาพครั้งที่ 48", en: "Overall championship trophy ceremony, Fair Play honors, extinguishing of the flame, and official flag handover to the 48th Games host." },
-    place: { th: "สนามกีฬากลาง มรภ.มหาสารคาม", en: "RMU Central Stadium" },
-  },
-];
 
 export type NewsCategory = "press" | "highlight" | "announcement";
 export const NEWS_CATEGORY: Record<NewsCategory, Bi> = {

@@ -21,7 +21,7 @@ export default async function AdminDashboardPage() {
       <PageHeader
         homeHref="/backend/admin"
         title="ศูนย์ควบคุมการลงทะเบียน"
-        description="ภาพรวมการลงทะเบียน TAKSILA GAMES 2027 ทุกมหาวิทยาลัย"
+        description="ภาพรวมการลงทะเบียน TAKASILA GAMES 2027 ทุกมหาวิทยาลัย"
         breadcrumbs={[{ label: "แดชบอร์ด" }]}
         actions={
           <Link href="/backend/admin/entries?status=SUBMITTED" className="btn btn-gold">

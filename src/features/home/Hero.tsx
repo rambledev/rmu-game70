@@ -17,9 +17,9 @@ export function Hero() {
             {b(EVENT.title)} <span className="whitespace-nowrap">{b(EVENT.edition)}</span>
           </h1>
           <div className="mt-4 flex flex-wrap gap-x-5 text-muted-foreground">
-            <a href="#timeline" className="inline-flex min-h-8 items-center gap-2 rounded-sm text-sm hover:underline hover:underline-offset-4 sm:text-base">
+            <span className="inline-flex min-h-8 items-center gap-2 text-sm sm:text-base">
               <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden="true" />{b(EVENT.dates)}
-            </a>
+            </span>
             <a href="#venues" className="inline-flex min-h-8 items-center gap-2 rounded-sm text-sm hover:underline hover:underline-offset-4 sm:text-base">
               <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />{b(EVENT.host)}
             </a>

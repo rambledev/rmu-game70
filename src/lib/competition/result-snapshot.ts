@@ -35,7 +35,7 @@ export interface ResultSnapshot {
   ranking?: { rank: number | null; score: string | null; code: string; shortName: string; nameTh: string }[];
 }
 
-export const GAMES_NAME = "TAKSILA GAMES 2027";
+export const GAMES_NAME = "TAKASILA GAMES 2027";
 export const GRAPHIC_SIZES = ["1080x1350", "1080x1080", "1920x1080"] as const;
 export type GraphicSize = (typeof GRAPHIC_SIZES)[number];
 export const GRAPHIC_SIZE_LABEL: Record<GraphicSize, string> = { "1080x1350": "โพสต์ 4:5", "1080x1080": "สี่เหลี่ยม 1:1", "1920x1080": "เว็บไซต์ 16:9" };
