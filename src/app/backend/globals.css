@@ -52,7 +52,7 @@
 
   --sidebar-w: 268px;
   --header-h: 64px;
-  --font: var(--font-niramit), "TH Niramit AS", system-ui, sans-serif;
+  --font: var(--font-anuphan), "Anuphan", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }

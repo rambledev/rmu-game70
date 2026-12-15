@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { niramit } from "@/fonts";
+import { anuphan } from "@/fonts";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="th" className={niramit.variable}>
+    <html lang="th" className={anuphan.variable}>
       <body>
         <ToastProvider>{children}</ToastProvider>
       </body>

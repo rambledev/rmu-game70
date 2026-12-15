@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { niramit } from "@/fonts";
+import { anuphan } from "@/fonts";
 import { SearchX } from "lucide-react";
 import { LogoMark } from "@/components/layout/Logo";
 import "./backend/globals.css";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "ไม่พบหน้าที่
 /** 404 for URLs that match no route (the app has two root layouts: "/" and "/backend"). */
 export default function GlobalNotFound() {
   return (
-    <html lang="th" className={niramit.variable}>
+    <html lang="th" className={anuphan.variable}>
       <body>
         <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
           <div className="card card-pad stack" style={{ maxWidth: 440, textAlign: "center", alignItems: "center" }}>

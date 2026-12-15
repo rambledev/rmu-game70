@@ -8,16 +8,17 @@ import { quickLoginAction } from "@/features/auth/actions";
 import { isGoogleLoginConfigured } from "@/lib/google-oauth";
 import { LogoMark, LogoWordmark } from "@/components/layout/Logo";
 import { LoginForm } from "@/features/auth/LoginForm";
+import { RoleInfo } from "@/features/auth/RoleInfo";
 import styles from "../auth.module.css";
 
 export const metadata: Metadata = { title: "เข้าสู่ระบบ" };
 
 // Quick-login sections, one per role group, in display order.
 const QUICK_GROUPS = [
-  { title: "ผู้ดูแลระบบ", roles: ["ADMIN"], icon: ShieldCheck, className: "btn-primary" },
-  { title: "ผู้บันทึกสกอร์", roles: ["LIVESCORE"], icon: Radio, className: "btn-cyan" },
-  { title: "ผู้จัดทำผลการแข่งขัน", roles: ["RESULT_EDITOR"], icon: ImageIcon, className: "" },
-  { title: "มหาวิทยาลัย", roles: ["UNIVERSITY_ADMIN", "UNIVERSITY_STAFF"], icon: Building2, className: "" },
+  { title: "ผู้ดูแลระบบ", info: "ADMIN", roles: ["ADMIN"], icon: ShieldCheck, className: "btn-primary" },
+  { title: "ผู้บันทึกสกอร์", info: "LIVESCORE", roles: ["LIVESCORE"], icon: Radio, className: "btn-cyan" },
+  { title: "ผู้จัดทำผลการแข่งขัน", info: "RESULT_EDITOR", roles: ["RESULT_EDITOR"], icon: ImageIcon, className: "" },
+  { title: "มหาวิทยาลัย", info: "UNIVERSITY", roles: ["UNIVERSITY_ADMIN", "UNIVERSITY_STAFF"], icon: Building2, className: "" },
 ] as const;
 
 const GOOGLE_MESSAGE: Record<string, string> = {
@@ -62,8 +63,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       ])
     : [[], []];
   const personGroups = [
-    { title: "ผู้จัดการทีม", icon: Users, list: managers.map((p) => ({ ...p, note: p.officialRoles[0]?.sport.nameTh })) },
-    { title: "นักกีฬา", icon: UserRound, list: athletes.map((p) => ({ ...p, note: undefined })) },
+    { title: "ผู้จัดการทีม", info: "TEAM_MANAGER" as const, icon: Users, list: managers.map((p) => ({ ...p, note: p.officialRoles[0]?.sport.nameTh })) },
+    { title: "นักกีฬา", info: "ATHLETE" as const, icon: UserRound, list: athletes.map((p) => ({ ...p, note: undefined })) },
   ];
 
   return (
@@ -121,7 +122,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 if (list.length === 0) return null;
                 return (
                   <div key={g.title} className="stack" style={{ gap: 6 }}>
-                    <span className="small muted" style={{ fontWeight: 600, marginTop: 6 }}>{g.title}</span>
+                    <span className="small muted" style={{ fontWeight: 600, marginTop: 6 }}>{g.title}<RoleInfo roles={[g.info]} /></span>
                     {list.map((a) => (
                       <button key={a.username} type="submit" name="username" value={a.username} className={`btn btn-block ${g.className}`} style={{ justifyContent: "flex-start" }}>
                         <g.icon size={16} />
@@ -134,7 +135,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               })}
               {personGroups.map((g) => g.list.length > 0 && (
                 <div key={g.title} className="stack" style={{ gap: 6 }}>
-                  <span className="small muted" style={{ fontWeight: 600, marginTop: 6 }}>{g.title}</span>
+                  <span className="small muted" style={{ fontWeight: 600, marginTop: 6 }}>{g.title}<RoleInfo roles={[g.info]} /></span>
                   {g.list.map((p) => (
                     <button key={p.id} type="submit" name="personId" value={p.id} className="btn btn-block" style={{ justifyContent: "flex-start" }}>
                       <g.icon size={16} />
@@ -149,7 +150,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <LoginForm />
           )}
           <div className="stack" style={{ gap: 8, marginTop: 18, paddingTop: 16, borderTop: "1px solid var(--c-border)" }}>
-            <span className="small muted" style={{ fontWeight: 600 }}>นักกีฬา / ผู้จัดการทีม</span>
+            <span className="small muted" style={{ fontWeight: 600 }}>นักกีฬา / ผู้จัดการทีม<RoleInfo roles={["ATHLETE", "TEAM_MANAGER"]} /></span>
             {typeof googleError === "string" && GOOGLE_MESSAGE[googleError] && <div className="alert alert-danger small" role="alert">{GOOGLE_MESSAGE[googleError]}</div>}
             {isGoogleLoginConfigured() ? (
               <a href="/api/auth/google" className="btn btn-block" style={{ gap: 10 }}>

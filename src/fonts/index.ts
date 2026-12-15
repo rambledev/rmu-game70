@@ -1,13 +1,9 @@
-import localFont from "next/font/local";
+import { Anuphan } from "next/font/google";
 
-/** TH Niramit AS (SIPA font license, see LICENSE-SIPA.txt) — the single typeface for the whole system. */
-export const niramit = localFont({
-  src: [
-    { path: "./THNiramitAS.ttf", weight: "400", style: "normal" },
-    { path: "./THNiramitAS-Bold.ttf", weight: "700", style: "normal" },
-  ],
-  variable: "--font-niramit",
+/** Anuphan (Cadson Demak, SIL OFL) — the single typeface for the whole system; self-hosted by next/font at build time. */
+export const anuphan = Anuphan({
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-anuphan",
   display: "swap",
-  // TH fonts draw small at a given px size; scale up so existing layouts keep their visual size.
-  declarations: [{ prop: "size-adjust", value: "125%" }],
 });

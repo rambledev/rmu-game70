@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { niramit } from "@/fonts";
+import { anuphan } from "@/fonts";
 import "./site.css";
 
 
@@ -27,7 +27,7 @@ const THEME_INIT = `try{if(localStorage.getItem("site-theme")==="dark")document.
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="th" data-theme="rmu-games" className={niramit.variable} suppressHydrationWarning>
+    <html lang="th" data-theme="rmu-games" className={anuphan.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>

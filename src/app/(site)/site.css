@@ -9,8 +9,8 @@
 
 /* shadcn-style tokens → Tailwind colours (bg-background, text-primary, …) */
 @theme inline {
-  --font-sans: var(--font-niramit), "TH Niramit AS", ui-sans-serif, system-ui, sans-serif;
-  --default-font-family: var(--font-niramit), "TH Niramit AS", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-anuphan), "Anuphan", ui-sans-serif, system-ui, sans-serif;
+  --default-font-family: var(--font-anuphan), "Anuphan", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -119,7 +119,7 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-niramit), "TH Niramit AS", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-anuphan), "Anuphan", ui-sans-serif, system-ui, sans-serif;
     font-size: 1rem;
     line-height: 1.625;
   }
