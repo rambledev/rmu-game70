@@ -327,6 +327,8 @@ model Person {
   /// PDPA consent given by the person (self-registration)
   consentAt       DateTime?
   consentVersion  String?   @db.VarChar(32)
+  /// Test person (seed scripts); excluded from public home page counts when mock data is switched off
+  isMock          Boolean   @default(false)
   deletedAt       DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
@@ -456,6 +458,8 @@ model Competition {
   /// Set when the admin saves (locks) the programme; shown in the public schedule menu
   confirmedAt     DateTime?
   note            String?
+  /// Demo/test programme (mock scripts); hidden on the public home page when mock data is switched off
+  isMock          Boolean           @default(false)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
@@ -679,10 +683,40 @@ model Venue {
   mapUrl      String?  @db.VarChar(500)
   imageKey    String?  @db.VarChar(255)
   imageMime   String?  @db.VarChar(64)
+  /// Sample venue; hidden on the public home page when mock data is switched off
+  isMock      Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now()) @updatedAt
 
   sports Sport[]
+}
+
+enum NewsCategory {
+  PRESS
+  HIGHLIGHT
+  ANNOUNCEMENT
+}
+
+/// News on the public home page; managed by admins in /backend/admin/news
+model News {
+  id          String       @id @default(uuid()) @db.Uuid
+  category    NewsCategory @default(PRESS)
+  titleTh     String       @db.VarChar(300)
+  titleEn     String?      @db.VarChar(300)
+  leadTh      String       @db.VarChar(1000)
+  leadEn      String?      @db.VarChar(1000)
+  /// Paragraphs separated by a blank line
+  bodyTh      String
+  bodyEn      String?
+  imageKey    String?      @db.VarChar(255)
+  imageMime   String?      @db.VarChar(64)
+  publishedAt DateTime     @default(now())
+  /// Sample news; hidden on the public home page when mock data is switched off
+  isMock      Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([publishedAt])
 }
 
 enum MedalType {

@@ -11,7 +11,7 @@ const HEADING = "text-xl font-bold leading-snug text-foreground sm:text-2xl dark
 
 export function UniversitiesPartners({ universities }: { universities: { id: string; code: string; nameTh: string; nameEn: string; primary: string; secondary: string; url: string | null; host: boolean }[] }) {
   const [paused, setPaused] = useState(false);
-  const { t, b } = useLocale();
+  const { t, b, mock } = useLocale();
   const newTab = <span className="sr-only">{t("เปิดเว็บไซต์ในแท็บใหม่", "Opens website in a new tab")}</span>;
   const cards = universities.map((u) => {
     const body = (
@@ -50,7 +50,8 @@ export function UniversitiesPartners({ universities }: { universities: { id: str
           </div>
           <Marquee label={t("มหาวิทยาลัยที่เข้าร่วม", "Participating Universities")} direction="left" paused={paused} className="university-marquee" items={cards} />
         </section>
-        <section id="partners" aria-labelledby="partners-heading" className="min-w-0 scroll-mt-20">
+        {/* Sample sponsors: shown only with mock data. */}
+        {mock && <section id="partners" aria-labelledby="partners-heading" className="min-w-0 scroll-mt-20">
           <div className="flex flex-wrap items-center justify-between gap-x-4">
             <h2 id="partners-heading" className={HEADING}>{t("ผู้สนับสนุนและพันธมิตร", "Sponsors & Partners")}</h2>
             <DemoBadge />
@@ -66,7 +67,7 @@ export function UniversitiesPartners({ universities }: { universities: { id: str
               </a>
             ),
           }))} />
-        </section>
+        </section>}
       </div>
     </div>
   );

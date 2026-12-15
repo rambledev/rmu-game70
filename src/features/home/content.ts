@@ -1,12 +1,10 @@
 /**
  * Static content of the public home page (texts, images and colours from the original site design).
  * Live data (fixtures, medals, sports, venues, universities) comes from the database instead.
- * shortcut: news / gallery / contact are hard-coded; move them to the database when staff need to edit them.
+ * shortcut: gallery / contact are hard-coded; move them to the database when staff need to edit them.
  */
 import type { Bi } from "./i18n";
 
-/** Show the "ข้อมูลสมมติ" (demo data) banner and badges. Set to false once the content is real. */
-export const DEMO_NOTICE = true;
 
 export const EVENT = {
   brand: "ตักสิลาเกมส์",
@@ -82,50 +80,20 @@ export function venuePhoto(name: string): string {
 }
 
 
-export type NewsCategory = "press" | "highlight" | "announcement";
+/** Labels for the News.category enum (news itself lives in the database, managed in /backend/admin/news). */
+export type NewsCategory = "PRESS" | "HIGHLIGHT" | "ANNOUNCEMENT";
 export const NEWS_CATEGORY: Record<NewsCategory, Bi> = {
-  press: { th: "ข่าวประชาสัมพันธ์", en: "Press Release" },
-  highlight: { th: "ไฮไลท์การแข่งขัน", en: "Match Highlight" },
-  announcement: { th: "ประกาศคณะกรรมการ", en: "Committee Notice" },
+  PRESS: { th: "ข่าวประชาสัมพันธ์", en: "Press Release" },
+  HIGHLIGHT: { th: "ไฮไลท์การแข่งขัน", en: "Match Highlight" },
+  ANNOUNCEMENT: { th: "ประกาศคณะกรรมการ", en: "Committee Notice" },
 };
-export interface NewsItem { category: NewsCategory; date: Bi; readMinutes: number; title: Bi; image: string; lead: Bi; body: Bi[] }
-export const NEWS: NewsItem[] = [
-  {
-    category: "press", date: { th: "12 มกราคม 2570", en: "12 January 2027" }, readMinutes: 4, image: "/assets/games/venues/venue-rmu-main-stadium.jpg",
-    title: { th: "มรภ.มหาสารคาม พร้อมเต็มร้อย! เปิดโฉมสนามกีฬากลางและระบบรายงานผลสดดิจิทัลรับทัพนักกีฬา 11 สถาบัน", en: "RMU Ready at 100%: Refurbished Central Stadium & Real-Time Digital Hub Welcome 11 Rajabhat Delegations" },
-    lead: { th: "มหาวิทยาลัยราชภัฏมหาสารคามตรวจรับความพร้อม 15 สนามแข่งขัน ลู่วิ่งมาตรฐานใหม่ และศูนย์รายงานคะแนนสดเรียลไทม์ รองรับนักกีฬากว่า 4,500 คน", en: "Rajabhat Maha Sarakham University certifies all 15 competition venues, refurbished 8-lane track, and courtside live scoring hub ahead of welcoming 4,500+ student athletes." },
-    body: [
-      { th: "คณะกรรมการอำนวยการจัดการแข่งขันกีฬานักศึกษามหาวิทยาลัยราชภัฏ กลุ่มภาคตะวันออกเฉียงเหนือ ครั้งที่ 47 ประจำปี 2570 ณ มหาวิทยาลัยราชภัฏมหาสารคาม ประกาศความพร้อมสมบูรณ์แบบทั้งด้านสนามแข่งขัน ที่พักนักกีฬา ระบบขนส่งพลังงานสะอาดภายในวิทยาเขต และแพลตฟอร์มรายงานผลการแข่งขันแบบเรียลไทม์", en: "The Organizing Committee of the 47th Rajabhat University Northeastern Region Student Games 2027 at Rajabhat Maha Sarakham University has confirmed full operational readiness across all 15 competition facilities, athlete residences, electric campus shuttles, and the official real-time scoreboard platform." },
-      { th: 'ภายใต้แนวคิด "Isan Spirit, Beyond Boundaries" การแข่งขันในปีนี้ยกระดับมาตรฐานสนามกีฬากลาง โรงยิมเนเซียม สระว่ายน้ำ 50 เมตร และสนามแข่งขันอีสปอร์ต เพื่อให้นักศึกษาทั้ง 11 มหาวิทยาลัยราชภัฏภาคอีสานได้แสดงศักยภาพอย่างเต็มที่', en: 'Guided by the theme "Isan Spirit, Beyond Boundaries", this edition upgrades the Central Stadium, Indoor Arena, 50m Aquatics Center, and dedicated Esports Auditorium so student athletes from all 11 Northeastern Rajabhat Universities can compete at peak standards.' },
-    ],
-  },
-  {
-    category: "highlight", date: { th: "21 มกราคม 2570", en: "21 January 2027" }, readMinutes: 3, image: "/assets/games/venues/sport-sepak-takraw-action.jpg",
-    title: { th: "เจ้าภาพ มรภ.มหาสารคาม เฉือน มรภ.บุรีรัมย์ สุดมันส์ ทะยานนำตารางเหรียญรวมเซปักตะกร้อ", en: "Hosts RMU Edge Buriram in Thrilling Sepak Takraw Duel to Lead Medal Standings" },
-    lead: { th: "เกมรอบชิงชนะเลิศเซปักตะกร้อทีมเดี่ยวชายดุเดือดถึงเซตตัดสิน ท่ามกลางเสียงเชียร์เต็มความจุโรงยิมเนเซียมกลาง มรภ.มหาสารคาม", en: "An electric three-set showdown packed the RMU Indoor Arena as the host regu squad delivered decisive overhead spikes in the final frame." },
-    body: [{ th: "การแข่งขันเซปักตะกร้อทีมเดี่ยวชายคู่เอกระหว่าง มรภ.มหาสารคาม และ มรภ.บุรีรัมย์ เต็มไปด้วยความเข้มข้นและน้ำใจนักกีฬา แฟนกีฬาชาวมหาสารคามและกองเชียร์ทีมเยือนร่วมส่งเสียงเชียร์อย่างคึกคักตลอดทั้งสามเซต", en: "The men's regu Sepak Takraw marquee fixture between RMU and BRU showcased exceptional athleticism and sportsmanship in front of a capacity crowd of home and visiting students." }],
-  },
-  {
-    category: "announcement", date: { th: "19 มกราคม 2570", en: "19 January 2027" }, readMinutes: 2, image: "/assets/games/venues/venue-rmu-indoor-gymnasium.jpg",
-    title: { th: "ประกาศคณะกรรมการเทคนิค: แนวทางบริการรถรับ-ส่งนักกีฬาและจุดจอดรถสำหรับผู้เข้าชมรอบวิทยาเขต", en: "Committee Bulletin: Official Athlete Shuttle Timetable & Spectator Parking Zones" },
-    lead: { th: "เปิดให้บริการรถรางไฟฟ้าสายสีเขียวและสายสีทอง เชื่อมต่อ 6 โซนสนามแข่งขันหลัก ทุก 10 นาที ตั้งแต่เวลา 07:00 – 20:30 น. ฟรีตลอดการแข่งขัน", en: "Complimentary Emerald and Gold electric campus shuttles connect all 6 primary venue zones every 10 minutes from 07:00 to 20:30 daily." },
-    body: [{ th: "เพื่อความสะดวกและความปลอดภัยของนักกีฬา ผู้ฝึกสอน และประชาชนชาวจังหวัดมหาสารคาม คณะกรรมการฝ่ายยานพาหนะได้จัดเส้นทางเดินรถรางไฟฟ้าเชื่อมระหว่างสนามกีฬากลาง โรงยิมเนเซียม สระว่ายน้ำ และหอประชุม 80 พรรษา โดยสามารถตรวจสอบจุดขึ้นรถได้จากแผนที่สนามแข่งขันบนเว็บไซต์นี้", en: "To ensure effortless transit for athletes, coaches, and spectators, the Transport Subcommittee operates continuous electric shuttles linking the Central Stadium, Indoor Arena, Aquatics Center, and 80th Anniversary Auditorium." }],
-  },
-  {
-    category: "highlight", date: { th: "20 มกราคม 2570", en: "20 January 2027" }, readMinutes: 3, image: "/assets/games/venues/venue-rmu-esports-arena.jpg",
-    title: { th: "ศึกอีสปอร์ต RoV & Valorant รอบน็อกเอาต์เดือด หอประชุม 80 พรรษาคึกคักทะลุ 1,500 ที่นั่ง", en: "Collegiate Esports Knockout Rounds Pack 80th Anniversary Auditorium with 1,500+ Fans" },
-    lead: { th: "นักกีฬาอีสปอร์ตจาก 11 ราชภัฏอีสานประชันฝีมือบนเวทีถ่ายทอดสดระดับมืออาชีพ พร้อมจอวิเคราะห์สถิติเกมแบบเรียลไทม์", en: "Student esports rosters from across Northeastern Thailand clashed on RMU's tournament stage with real-time draft analytics and live broadcast feeds." },
-    body: [{ th: "กีฬาอีสปอร์ตกลายเป็นหนึ่งในไฮไลท์สำคัญของการแข่งขันครั้งที่ 47 ด้วยมาตรฐานการจัดเวทีแสงสีเสียงและระบบเครือข่ายไฟเบอร์ออปติกความหน่วงต่ำ ณ หอประชุมเฉลิมพระเกียรติ 80 พรรษา", en: "Esports has emerged as a flagship crowd favorite of the 47th Games, powered by dedicated low-latency fiber infrastructure and broadcast-grade production inside the 80th Anniversary Auditorium." }],
-  },
-  {
-    category: "announcement", date: { th: "18 มกราคม 2570", en: "18 January 2027" }, readMinutes: 2, image: "/assets/games/mascots/mascot-pair-transparent.png",
-    title: { th: 'เปิดตัวมาสคอตประจำการแข่งขัน "อ้ายจาน" และ "น้องทองกวาว" สัญลักษณ์แห่งมิตรภาพและอัตลักษณ์ชาวมหาสารคาม', en: 'Meet Official Mascots "Ai Jan" & "Nong Thongkwao": Celebrating Isan Warmth & Friendship' },
-    lead: { th: "คู่มาสคอตแสนอบอุ่นในชุดผ้าขาวม้าพื้นถิ่นอีสานและดอกทองกวาว พร้อมรอยยิ้มและการไหว้ต้อนรับทัพนักศึกษาทั้ง 11 มหาวิทยาลัยราชภัฏภาคอีสาน", en: "Dressed in traditional Isan pha khao ma textiles and vibrant Thongkwao blossoms, the pair warmly greets delegations from all 11 Northeastern Rajabhat Universities." },
-    body: [
-      { th: '"อ้ายจาน" และ "น้องทองกวาว" มาสคอตอย่างเป็นทางการของการแข่งขันกีฬานักศึกษามหาวิทยาลัยราชภัฏ กลุ่มภาคตะวันออกเฉียงเหนือ ครั้งที่ 47 ถ่ายทอดอัตลักษณ์ของชาวมหาสารคามผ่าน 2 บทบาทสำคัญที่ผสานกันอย่างลงตัว', en: '"Ai Jan" and "Nong Thongkwao" serve as the official mascots of the 47th Northeastern Rajabhat Games, pairing Maha Sarakham cultural heritage with two complementary ambassador roles.' },
-      { th: "อ้ายจาน เป็นตัวแทนของพลัง ความมุ่งมั่น จิตวิญญาณนักกีฬา และความเป็นผู้นำในสนามแข่งขัน ส่วนน้องทองกวาว เป็นตัวแทนของมิตรภาพ การบริการ การต้อนรับ และความอบอุ่นแบบเจ้าภาพ มรภ.มหาสารคาม", en: "Ai Jan embodies athletic energy, determination, sportsmanship, and leadership on the field, while Nong Thongkwao represents friendship, hospitality, warm welcome, and visitor care across RMU." },
-    ],
-  },
+/** Stock pictures for news without an uploaded image (picked per news item). */
+export const NEWS_FALLBACK_IMAGES = [
+  "/assets/games/venues/venue-rmu-main-stadium.jpg",
+  "/assets/games/venues/sport-sepak-takraw-action.jpg",
+  "/assets/games/venues/venue-rmu-indoor-gymnasium.jpg",
+  "/assets/games/venues/venue-rmu-esports-arena.jpg",
+  "/assets/games/venues/venue-rmu-aquatics-center.jpg",
 ];
 
 export type MediaKind = "atmosphere" | "highlight" | "video";

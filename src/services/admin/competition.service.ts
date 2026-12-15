@@ -634,7 +634,8 @@ export async function confirmCompetition(admin: SessionUser, eventId: string) {
       const open = await tx.stageParticipant.count({ where: { stage: { competitionId: c.id }, entryId: null } });
       if (open > 0) throw new UserFacingError(`ยังจับสลากไม่ครบ เหลืออีก ${open} ตำแหน่ง`);
     }
-    await tx.competition.update({ where: { id: c.id }, data: { confirmedAt: new Date() } });
+    // A programme an admin saves is real (mock scripts flag theirs again afterwards).
+    await tx.competition.update({ where: { id: c.id }, data: { confirmedAt: new Date(), isMock: false } });
     await writeAudit({ userId: admin.id, action: "COMPETITION_CONFIRMED", entityType: "Competition", entityId: c.id, details: { eventId } }, tx);
   });
   log.end("confirmCompetition", { eventId });

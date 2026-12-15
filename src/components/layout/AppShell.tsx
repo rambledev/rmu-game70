@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
   BarChart3, Building2, ClipboardCheck, FileText, Flag, LayoutDashboard, ListChecks, LogOut, Medal, Menu, Settings, ShieldCheck,
-  Trophy, UserCog, Users, UsersRound, X, KeyRound, CalendarRange, CalendarDays, Radio, Tv, ImageIcon, MapPin, MonitorPlay, Scale, Contact, UserRound,
+  Trophy, UserCog, Users, UsersRound, X, KeyRound, CalendarRange, CalendarDays, Radio, Tv, ImageIcon, MapPin, MonitorPlay, Scale, Contact, UserRound, Newspaper,
 } from "lucide-react";
 import { LogoMark, LogoWordmark } from "@/components/layout/Logo";
 import styles from "./AppShell.module.css";
@@ -38,6 +38,7 @@ const ICONS = {
   profile: UserRound,
   medals: Trophy,
   results: ImageIcon,
+  news: Newspaper,
 } as const;
 
 export type NavIcon = keyof typeof ICONS;

@@ -77,6 +77,8 @@ async function main() {
         await drawAll(admin, ev.id);
         await confirmCompetition(admin, ev.id);
       }
+      // Demo programme: hidden on the home page when the admin switches mock data off.
+      await prisma.competition.update({ where: { sportEventId: ev.id }, data: { isMock: true } });
 
       // 2. ranking rounds (golf, contests…): one start time per stage, spread over both days
       const stages = await prisma.competitionStage.findMany({ where: { competition: { sportEventId: ev.id }, matches: { none: {} }, status: "SCHEDULED" }, select: { id: true } });

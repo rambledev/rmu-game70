@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, ClipboardList, Flag, Hourglass, ListChecks, ShieldCheck, Trophy, Users, UserCog, CheckCircle2 } from "lucide-react";
+import { Building2, ClipboardList, Eye, EyeOff, Flag, Hourglass, ListChecks, ShieldCheck, Trophy, Users, UserCog, CheckCircle2 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { formatNumber, formatThaiDate, REVIEW_STATUS_LABEL, REVIEW_STATUSES, type ReviewStatusKey } from "@/lib/labels";
 import { getAdminDashboard } from "@/services/dashboard.service";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { StatusBars } from "@/features/admin/StatusBars";
+import { ToggleButton } from "@/features/admin/CredentialDialog";
+import { toggleHomeMockAction } from "@/features/admin/actions";
+import { getHomeShowMock } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Admin Dashboard" };
 
 export default async function AdminDashboardPage() {
   await requireAdmin();
-  const d = await getAdminDashboard();
+  const [d, showMock] = await Promise.all([getAdminDashboard(), getHomeShowMock()]);
   const pending = (d.entryByStatus.SUBMITTED ?? 0) + (d.entryByStatus.PENDING ?? 0);
   const maxEntries = Math.max(1, ...d.perUniversity.map((u) => u._count.registrations));
 
@@ -30,6 +33,24 @@ export default async function AdminDashboardPage() {
         }
       />
       <div className="stack" style={{ gap: 20 }}>
+        <section className="card" aria-labelledby="home-mock-heading">
+          <div className="card-body row" style={{ gap: 16, justifyContent: "space-between", flexWrap: "wrap" }}>
+            <div className="stack" style={{ gap: 4, minWidth: 260, flex: 1 }}>
+              <h2 id="home-mock-heading" style={{ margin: 0 }}>
+                ข้อมูลตัวอย่าง (mock) บนหน้าแรก{" "}
+                <span className={`badge ${showMock ? "badge-gold" : "badge-success"}`}>{showMock ? "กำลังแสดง" : "ซ่อนอยู่"}</span>
+              </h2>
+              <p className="small muted" style={{ margin: 0 }}>
+                ข้อมูลทดสอบทั้งหมด ได้แก่ ตารางแข่ง ผลการแข่งขัน เหรียญรางวัล ลิงก์ถ่ายทอดสด สนามตัวอย่าง ข่าวตัวอย่าง คลังภาพ ผู้สนับสนุน ข้อมูลติดต่อ และป้าย “ข้อมูลสมมติ”
+                {showMock ? " — ปิดก่อนเปิดใช้งานจริง หน้าแรกจะแสดงเฉพาะข้อมูลจริง" : " — หน้าแรกแสดงเฉพาะข้อมูลจริง"}
+              </p>
+            </div>
+            <ToggleButton action={toggleHomeMockAction} id="home_show_mock" className={`btn ${showMock ? "btn-primary" : ""}`} confirm={{ title: showMock ? "ซ่อนข้อมูลตัวอย่าง" : "แสดงข้อมูลตัวอย่าง", message: showMock ? "หน้าแรกจะแสดงเฉพาะข้อมูลจริง ต้องการซ่อนข้อมูลตัวอย่างใช่หรือไม่?" : "หน้าแรกจะแสดงข้อมูลตัวอย่างพร้อมป้าย “ข้อมูลสมมติ” ต้องการแสดงใช่หรือไม่?" }}>
+              {showMock ? <><EyeOff size={16} /> ซ่อนข้อมูลตัวอย่าง</> : <><Eye size={16} /> แสดงข้อมูลตัวอย่าง</>}
+            </ToggleButton>
+          </div>
+        </section>
+
         <div className="grid grid-4">
           <StatCard label="มหาวิทยาลัย" value={d.universities} icon={<Building2 size={24} />} />
           <StatCard label="บัญชีที่ใช้งาน" value={d.activeUsers} icon={<ShieldCheck size={24} />} tone="cyan" />

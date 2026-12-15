@@ -19,7 +19,8 @@
     "db:mock-results": "node --conditions=react-server --import tsx prisma/seed-mock-results.ts",
     "db:test-data": "tsx prisma/seed-test-data.ts",
     "db:test-data:clear": "tsx prisma/seed-test-data.ts --clear",
-    "db:test-data:fix-names": "tsx prisma/seed-test-data.ts --fix-names"
+    "db:test-data:fix-names": "tsx prisma/seed-test-data.ts --fix-names",
+    "db:mock-home": "node --conditions=react-server --import tsx prisma/seed-mock-home.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

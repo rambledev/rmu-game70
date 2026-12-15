@@ -6,14 +6,15 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 export type Locale = "th" | "en";
 export interface Bi { th: string; en: string }
 
-const Ctx = createContext<{ locale: Locale; setLocale: (l: Locale) => void } | null>(null);
+const Ctx = createContext<{ locale: Locale; setLocale: (l: Locale) => void; mock: boolean } | null>(null);
 
-export function LocaleProvider({ children }: { children: ReactNode }) {
+/** `mock` = the admin's "show mock data" switch; sample sections and "fictional data" badges render only when on. */
+export function LocaleProvider({ children, mock }: { children: ReactNode; mock: boolean }) {
   const [locale, setLocale] = useState<Locale>("th");
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
-  return <Ctx.Provider value={{ locale, setLocale }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ locale, setLocale, mock }}>{children}</Ctx.Provider>;
 }
 
 const TH_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];

@@ -9,7 +9,8 @@ import type { Prisma } from "@/generated/prisma/client";
 
 /** Public home page read model (no login). Everything returned here is sent to the browser. */
 const log = createLogger("HomeService");
-const PUBLIC = { confirmedAt: { not: null }, sportEvent: { deletedAt: null } } satisfies Prisma.CompetitionWhereInput;
+/** Saved programmes; mock (demo) programmes only while the admin shows mock data. */
+const publicComp = (mock: boolean) => ({ confirmedAt: { not: null }, sportEvent: { deletedAt: null }, ...(mock ? {} : { isMock: false }) }) satisfies Prisma.CompetitionWhereInput;
 const TEAM = { select: { university: { select: { code: true, nameTh: true, nameEn: true } } } } as const;
 const EVENT = { select: { sportEvent: { select: { nameTh: true, scoringType: true, sport: { select: { id: true, nameTh: true, nameEn: true } } } } } } as const;
 
@@ -47,6 +48,8 @@ export interface HomeFixture {
 const bkk = (d: Date) => new Date(d.getTime() + 7 * 3_600_000);
 const hhmm = (d: Date | null) => (d ? bkk(d).toISOString().slice(11, 16) : "");
 const dayOf = (d: Date) => bkk(d).toISOString().slice(0, 10);
+/** News body text → paragraphs (split on blank lines). */
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
 export function team(u: { code: string; nameTh: string; nameEn: string | null }): HomeTeam {
   const idn = UNIVERSITY_IDENTITY[u.nameTh];
@@ -60,9 +63,9 @@ function side(entry: { university: { code: string; nameTh: string; nameEn: strin
 }
 
 /** The day to show: today if it has fixtures, else the next day with fixtures, else the last one. */
-async function pickDay(): Promise<string | null> {
+async function pickDay(mock: boolean): Promise<string | null> {
   const today = todayInBangkok();
-  const where = { isBye: false, competition: PUBLIC, scheduledAt: { not: null } } satisfies Prisma.MatchWhereInput;
+  const where = { isBye: false, competition: publicComp(mock), scheduledAt: { not: null } } satisfies Prisma.MatchWhereInput;
   const start = new Date(`${today}T00:00:00+07:00`);
   const next = await prisma.match.findFirst({ where: { ...where, scheduledAt: { gte: start } }, orderBy: { scheduledAt: "asc" }, select: { scheduledAt: true } });
   if (next?.scheduledAt) return dayOf(next.scheduledAt);
@@ -70,8 +73,8 @@ async function pickDay(): Promise<string | null> {
   return last?.scheduledAt ? dayOf(last.scheduledAt) : null;
 }
 
-async function getFixtures(venues: { name: string; mapUrl: string | null; latitude: number | null; longitude: number | null; sportIds: string[] }[]) {
-  const day = await pickDay();
+async function getFixtures(venues: { name: string; mapUrl: string | null; latitude: number | null; longitude: number | null; sportIds: string[] }[], mock: boolean) {
+  const day = await pickDay(mock);
   const range = day ? { gte: new Date(`${day}T00:00:00+07:00`), lt: new Date(new Date(`${day}T00:00:00+07:00`).getTime() + 86_400_000) } : undefined;
   // The chosen day, anything live now, and every upcoming streamed fixture (for the broadcast list).
   const when = {
@@ -83,7 +86,7 @@ async function getFixtures(venues: { name: string; mapUrl: string | null; latitu
   };
   const [matches, stages] = await Promise.all([
     prisma.match.findMany({
-      where: { isBye: false, status: { not: "CANCELLED" }, competition: PUBLIC, ...when },
+      where: { isBye: false, status: { not: "CANCELLED" }, competition: publicComp(mock), ...when },
       orderBy: [{ scheduledAt: { sort: "asc", nulls: "last" } }, { matchNo: "asc" }],
       select: {
         id: true, status: true, scheduledAt: true, venue: true, streamUrl: true, homeScore: true, awayScore: true, scoreDetail: true, updatedAt: true,
@@ -93,7 +96,7 @@ async function getFixtures(venues: { name: string; mapUrl: string | null; latitu
       },
     }),
     prisma.competitionStage.findMany({
-      where: { matches: { none: {} }, competition: PUBLIC, ...when },
+      where: { matches: { none: {} }, competition: publicComp(mock), ...when },
       orderBy: { scheduledAt: { sort: "asc", nulls: "last" } },
       select: {
         id: true, name: true, status: true, scheduledAt: true, venue: true, streamUrl: true, updatedAt: true,
@@ -153,22 +156,30 @@ async function getFixtures(venues: { name: string; mapUrl: string | null; latitu
   return { day, schedule, broadcasts };
 }
 
-export async function getHomeData() {
-  log.start("getHomeData");
-  const [universities, sports, venuesRaw, medals, athletes, officials] = await Promise.all([
+/** Home page data; `mock` = include demo/sample rows (admin switch on the dashboard). */
+export async function getHomeData(mock: boolean) {
+  log.start("getHomeData", { mock });
+  const real = mock ? {} : { isMock: false };
+  const [universities, sports, venuesRaw, medals, athletes, officials, news] = await Promise.all([
     prisma.university.findMany({ where: { isActive: true, deletedAt: null }, orderBy: { code: "asc" }, select: { id: true, code: true, nameTh: true, nameEn: true, province: true } }),
     prisma.sport.findMany({
       where: { deletedAt: null },
       orderBy: { sortOrder: "asc" },
       select: { id: true, nameTh: true, nameEn: true, events: { where: { deletedAt: null }, orderBy: { sortOrder: "asc" }, select: { nameTh: true } } },
     }),
-    prisma.venue.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, description: true, latitude: true, longitude: true, mapUrl: true, imageKey: true, sports: { orderBy: { sortOrder: "asc" }, select: { id: true, nameTh: true } } } }),
-    prisma.eventMedal.findMany({ select: { universityId: true, medal: true, sportEvent: { select: { sportId: true } } } }),
-    prisma.person.count({ where: { deletedAt: null, registrations: { some: { deletedAt: null, status: { not: "REJECTED" } } } } }),
-    prisma.teamOfficial.count({ where: { deletedAt: null, status: { not: "REJECTED" } } }),
+    prisma.venue.findMany({ where: real, orderBy: { name: "asc" }, select: { id: true, name: true, description: true, latitude: true, longitude: true, mapUrl: true, imageKey: true, sports: { orderBy: { sortOrder: "asc" }, select: { id: true, nameTh: true } } } }),
+    prisma.eventMedal.findMany({ where: mock ? {} : { NOT: { sportEvent: { competition: { is: { isMock: true } } } } }, select: { universityId: true, medal: true, sportEvent: { select: { sportId: true } } } }),
+    prisma.person.count({ where: { deletedAt: null, ...real, registrations: { some: { deletedAt: null, status: { not: "REJECTED" } } } } }),
+    prisma.teamOfficial.count({ where: { deletedAt: null, status: { not: "REJECTED" }, person: real } }),
+    prisma.news.findMany({
+      where: real,
+      orderBy: { publishedAt: "desc" },
+      take: 5,
+      select: { id: true, category: true, titleTh: true, titleEn: true, leadTh: true, leadEn: true, bodyTh: true, bodyEn: true, imageKey: true, publishedAt: true, updatedAt: true },
+    }),
   ]);
   const venues = venuesRaw.map(({ sports: sp, ...v }) => ({ ...v, sportIds: sp.map((s) => s.id), sportNames: sp.map((s) => s.nameTh) }));
-  const fixtures = await getFixtures(venues);
+  const fixtures = await getFixtures(venues, mock);
 
   const idOrder = Object.keys(UNIVERSITY_IDENTITY);
   const rank = (nameTh: string) => (idOrder.indexOf(nameTh) + 1 || idOrder.length + 1);
@@ -192,12 +203,23 @@ export async function getHomeData() {
       image: v.imageKey ? `/api/venues/${v.id}/image` : null,
       directions: directionsUrl(v),
     })),
+    news: news.map((n) => ({
+      id: n.id,
+      category: n.category,
+      date: dayOf(n.publishedAt),
+      title: { th: n.titleTh, en: n.titleEn },
+      lead: { th: n.leadTh, en: n.leadEn },
+      body: paragraphs(n.bodyTh).map((th, i) => ({ th, en: paragraphs(n.bodyEn ?? "")[i] ?? null })),
+      // Thai reading speed ≈ 600 characters a minute.
+      readMinutes: Math.max(1, Math.round((n.leadTh.length + n.bodyTh.length) / 600)),
+      image: n.imageKey ? `/api/news/${n.id}/image?v=${n.updatedAt.getTime()}` : null,
+    })),
     stats: {
       universities: unis.length, athletes, officials,
       sports: sports.length, events: sports.reduce((n, s) => n + s.events.length, 0), venues: venues.length,
     },
   };
-  log.end("getHomeData", { schedule: data.schedule.length, broadcasts: data.broadcasts.length, universities: unis.length, medals: medals.length, venues: venues.length });
+  log.end("getHomeData", { mock, news: news.length, schedule: data.schedule.length, broadcasts: data.broadcasts.length, universities: unis.length, medals: medals.length, venues: venues.length });
   return data;
 }
 

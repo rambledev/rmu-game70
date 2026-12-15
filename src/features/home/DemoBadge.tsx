@@ -2,11 +2,10 @@
 
 import { Info } from "lucide-react";
 import { useLocale } from "./i18n";
-import { DEMO_NOTICE } from "./content";
 
 export function DemoBadge() {
-  const { locale, t } = useLocale();
-  if (!DEMO_NOTICE) return null;
+  const { locale, t, mock } = useLocale();
+  if (!mock) return null;
   return (
     <span lang={locale} data-demo-notice="badge" className="inline-flex w-fit items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
       <Info className="size-3 shrink-0" aria-hidden="true" />

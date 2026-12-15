@@ -9,7 +9,7 @@ import { useLocale } from "./i18n";
 
 const LINK = "inline-flex min-h-11 items-center justify-self-start rounded-sm text-start text-sm font-medium text-foreground hover:text-primary hover:underline hover:underline-offset-4 dark:text-foreground dark:hover:text-primary";
 
-export function Hub({ stats }: { stats: { universities: number; athletes: number; officials: number; sports: number; events: number; venues: number } }) {
+export function Hub({ stats, hasNews }: { stats: { universities: number; athletes: number; officials: number; sports: number; events: number; venues: number }; hasNews: boolean }) {
   const [dialog, setDialog] = useState<"guide" | "register" | null>(null);
   const [statsOpen, setStatsOpen] = useState(false);
   const { t, b, num } = useLocale();
@@ -27,7 +27,7 @@ export function Hub({ stats }: { stats: { universities: number; athletes: number
         <nav aria-label={t("ข้อมูลและบริการการแข่งขัน", "Games information and services")} className="grid grid-cols-2 items-center gap-x-3 py-2 min-[360px]:grid-cols-3 sm:flex sm:flex-wrap sm:gap-x-7">
           <a href="#medals" className={LINK}>{t("เหรียญรางวัล", "Medals")}</a>
           <a href="#sports" className={LINK}>{t("ชนิดกีฬา", "Sports")}</a>
-          <a href="#news" className={LINK}>{t("ข่าวการแข่งขัน", "Games news")}</a>
+          {hasNews && <a href="#news" className={LINK}>{t("ข่าวการแข่งขัน", "Games news")}</a>}
           <button type="button" className={LINK} onClick={() => setDialog("guide")}>{t("คู่มือการแข่งขัน", "Games handbook")}</button>
           <button type="button" className={LINK} onClick={() => setDialog("register")}>{t("ลงทะเบียน", "Register")}</button>
           <button type="button" aria-expanded={statsOpen} aria-controls="games-statistics" className={`${LINK} gap-1.5 sm:ml-auto`} onClick={() => setStatsOpen((v) => !v)}>

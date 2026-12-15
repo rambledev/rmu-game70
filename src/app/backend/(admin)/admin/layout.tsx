@@ -41,6 +41,11 @@ const NAV: NavGroup[] = [
     ],
   },
   {
+    title: "หน้าแรกเว็บไซต์",
+    separated: true,
+    items: [{ href: "/backend/admin/news", label: "จัดการข่าว", icon: "news" }],
+  },
+  {
     title: "ระบบ",
     items: [
       { href: "/backend/admin/reports", label: "รายงาน", icon: "reports" },

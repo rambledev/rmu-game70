@@ -148,3 +148,17 @@ export const coordinatorSchema = z.object({
     .max(254, "อีเมลยาวเกินไป")
     .pipe(z.email("รูปแบบอีเมลไม่ถูกต้อง เช่น name@gmail.com")),
 });
+
+const optionalText = (max: number) => z.string().trim().max(max, `ยาวเกิน ${max} ตัวอักษร`).optional().transform((v) => v || null);
+
+export const newsSchema = z.object({
+  category: z.enum(["PRESS", "HIGHLIGHT", "ANNOUNCEMENT"], { message: "กรุณาเลือกประเภทข่าว" }),
+  titleTh: z.string().trim().min(5, "กรุณากรอกหัวข้อข่าว").max(300, "หัวข้อยาวเกิน 300 ตัวอักษร"),
+  titleEn: optionalText(300),
+  leadTh: z.string().trim().min(10, "กรุณากรอกเนื้อหาย่อ").max(1000, "เนื้อหาย่อยาวเกิน 1,000 ตัวอักษร"),
+  leadEn: optionalText(1000),
+  bodyTh: z.string().trim().min(10, "กรุณากรอกเนื้อหาข่าว").max(20000, "เนื้อหายาวเกินไป"),
+  bodyEn: optionalText(20000),
+  publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "กรุณาเลือกวันที่เผยแพร่"),
+  removeImage: checkbox,
+});

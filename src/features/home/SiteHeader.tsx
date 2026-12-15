@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Command, Contrast, Info, Menu } from "lucide-react";
-import { DEMO_NOTICE, EVENT } from "./content";
+import { EVENT } from "./content";
 import { useLocale } from "./i18n";
 
 const NAV = [
@@ -25,7 +25,7 @@ export function toggleTheme() {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const { locale, setLocale, t } = useLocale();
+  const { locale, setLocale, t, mock } = useLocale();
   return (
     <header lang={locale} className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
@@ -62,7 +62,7 @@ export function SiteHeader() {
           </div>
         </div>
       )}
-      {DEMO_NOTICE && (
+      {mock && (
         <aside lang={locale} data-demo-notice="banner" aria-labelledby="demo-notice-title" className="border-y border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
           <div className="mx-auto flex max-w-7xl items-start gap-2 px-4 py-2 sm:px-6">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />

@@ -5,9 +5,12 @@ import { createLogger } from "@/lib/logger";
 import { requireAdmin } from "@/lib/auth";
 import { fail, fromZodError, ok, rethrowIfNextError, toActionError, type ActionResult } from "@/lib/action-result";
 import { formDataToObject, uuidSchema } from "@/lib/validations/common";
-import { createUserSchema, reviewSchema, settingsSchema, sportEventSchema, sportSchema, universitySchema, venueSchema, eventMedalsSchema, coordinatorSchema } from "@/lib/validations/admin";
+import { createUserSchema, reviewSchema, settingsSchema, sportEventSchema, sportSchema, universitySchema, venueSchema, eventMedalsSchema, coordinatorSchema, newsSchema } from "@/lib/validations/admin";
 import { addCoordinator, removeCoordinator } from "@/services/admin/coordinator.service";
 import { deleteVenue, saveVenue } from "@/services/admin/venue.service";
+import { deleteNews, saveNews } from "@/services/admin/news.service";
+import { getHomeShowMock, setHomeShowMock } from "@/lib/settings";
+import { writeAudit } from "@/lib/audit";
 import { setStreamUrl } from "@/services/admin/stream.service";
 import { saveEventMedals } from "@/services/medal.service";
 import { isStreamUrl } from "@/lib/stream";
@@ -292,5 +295,47 @@ export async function saveEventMedalsAction(eventId: string, _prev: unknown, for
     revalidatePath("/backend/admin/medals");
     revalidatePath("/backend/live/medals");
     return ok("บันทึกเหรียญรางวัลแล้ว");
+  });
+}
+
+// ─────────────── Home page: news + mock-data switch ───────────────
+
+export async function saveNewsAction(id: string | null, _prev: unknown, formData: FormData): Promise<ActionResult<Redirect>> {
+  const admin = await requireAdmin();
+  return run("saveNewsAction", async () => {
+    if (id && !parseId(id).success) return fail("ไม่พบข่าว");
+    const parsed = newsSchema.safeParse(formDataToObject(formData));
+    if (!parsed.success) return fromZodError(parsed.error);
+    const file = formData.get("image");
+    const image = file instanceof File && file.size > 0 ? file : null;
+    await saveNews(admin, id, parsed.data, image);
+    revalidatePath("/backend/admin/news");
+    revalidatePath("/");
+    return ok(id ? "บันทึกข่าวเรียบร้อยแล้ว" : "เพิ่มข่าวเรียบร้อยแล้ว", { redirectTo: "/backend/admin/news" });
+  });
+}
+
+export async function deleteNewsAction(_prev: unknown, formData: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  return run("deleteNewsAction", async () => {
+    const id = parseId(formData.get("id"));
+    if (!id.success) return fail("ไม่พบข่าว");
+    await deleteNews(admin, id.data);
+    revalidatePath("/backend/admin/news");
+    revalidatePath("/");
+    return ok("ลบข่าวเรียบร้อยแล้ว");
+  });
+}
+
+/** Dashboard switch: show or hide mock/sample data on the public home page. */
+export async function toggleHomeMockAction(): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  return run("toggleHomeMockAction", async () => {
+    const next = !(await getHomeShowMock());
+    await setHomeShowMock(admin.id, next);
+    await writeAudit({ userId: admin.id, action: "HOME_MOCK_TOGGLED", entityType: "SystemSetting", details: { showMock: next } });
+    revalidatePath("/");
+    revalidatePath("/backend/admin");
+    return ok(next ? "แสดงข้อมูลตัวอย่างบนหน้าแรกแล้ว" : "ซ่อนข้อมูลตัวอย่างบนหน้าแรกแล้ว");
   });
 }

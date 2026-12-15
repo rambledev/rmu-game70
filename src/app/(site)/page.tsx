@@ -1,4 +1,5 @@
 import { getHomeData } from "@/services/home.service";
+import { getHomeShowMock } from "@/lib/settings";
 import { SiteHeader, SkipLink } from "@/features/home/SiteHeader";
 import { Hero } from "@/features/home/Hero";
 import { Hub } from "@/features/home/Hub";
@@ -18,30 +19,32 @@ import { LocaleProvider } from "@/features/home/i18n";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const data = await getHomeData();
+  const mock = await getHomeShowMock();
+  const data = await getHomeData(mock);
   const sportOptions = data.sports.map((s) => ({ id: s.id, name: s.name, nameEn: s.nameEn }));
   return (
-    <LocaleProvider>
+    <LocaleProvider mock={mock}>
       <div className="public-shell min-h-screen bg-background text-foreground">
         <SkipLink />
         <SiteHeader />
         <main id="main-content" tabIndex={-1}>
           <div className="games-home">
             <Hero />
-            <Hub stats={data.stats} />
+            <Hub stats={data.stats} hasNews={data.news.length > 0} />
             <ScheduleSection day={data.day} rows={data.schedule} sports={sportOptions} universities={data.universities} />
             <BroadcastSection rows={data.broadcasts} />
             <MedalsSection universities={data.universities} medals={data.medals} sports={sportOptions} />
             <SportsSection sports={data.sports} />
             <VenuesSection venues={data.venues} />
-            <NewsSection />
-            <MediaSection />
+            <NewsSection news={data.news} />
+            {/* Gallery, contact details and the opening countdown are sample content: shown only with mock data. */}
+            {mock && <MediaSection />}
             <UniversitiesPartners universities={data.universities} />
-            <ContactSection />
+            {mock && <ContactSection />}
           </div>
         </main>
         <SiteFooter />
-        <OpeningCountdown />
+        {mock && <OpeningCountdown />}
       </div>
     </LocaleProvider>
   );

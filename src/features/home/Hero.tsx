@@ -7,7 +7,7 @@ import { EVENT } from "./content";
 import { useLocale } from "./i18n";
 
 export function Hero() {
-  const { b, t } = useLocale();
+  const { b, t, mock } = useLocale();
   return (
     <section id="top" aria-labelledby="games-title" className="scroll-mt-16 bg-card">
       <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-8 lg:gap-14 lg:py-14">
@@ -17,9 +17,12 @@ export function Hero() {
             {b(EVENT.title)} <span className="whitespace-nowrap">{b(EVENT.edition)}</span>
           </h1>
           <div className="mt-4 flex flex-wrap gap-x-5 text-muted-foreground">
-            <span className="inline-flex min-h-8 items-center gap-2 text-sm sm:text-base">
-              <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden="true" />{b(EVENT.dates)}
-            </span>
+            {/* Placeholder dates until the programme is final: shown only with mock data. */}
+            {mock && (
+              <span className="inline-flex min-h-8 items-center gap-2 text-sm sm:text-base">
+                <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden="true" />{b(EVENT.dates)}
+              </span>
+            )}
             <a href="#venues" className="inline-flex min-h-8 items-center gap-2 rounded-sm text-sm hover:underline hover:underline-offset-4 sm:text-base">
               <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />{b(EVENT.host)}
             </a>

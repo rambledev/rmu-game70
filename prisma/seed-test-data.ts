@@ -97,6 +97,7 @@ async function create() {
             gender: male ? ("MALE" as const) : ("FEMALE" as const),
             // Age 46 satisfies every event's minimum age (max in data: 35).
             birthDate: new Date(Date.UTC(1980, k % 12, 1 + (ei % 27))),
+            isMock: true,
           };
         });
         const created = await tx.person.createManyAndReturn({ data: people, select: { id: true }, skipDuplicates: true });
