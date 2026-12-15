@@ -200,3 +200,8 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Blinking red "สด" (live) label in the schedule */
+.live-blink { animation: live-blink 1s steps(2, jump-none) infinite; }
+@keyframes live-blink { from { opacity: 1; } to { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .live-blink { animation: none; } }

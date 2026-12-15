@@ -39,7 +39,7 @@ function Row({ r }: { r: HomeFixture }) {
           <span className="grid gap-0.5">
             <time className="font-sans text-sm font-semibold tabular-nums">{r.time || "–"}</time>
             {r.status === "LIVE" ? (
-              <span className="text-xs font-semibold text-red-700 dark:text-red-300">{t("สด", "Live")}</span>
+              <span className="live-blink inline-flex items-center gap-1 text-xs font-bold text-red-600 dark:text-red-400"><span className="size-1.5 rounded-full bg-current" aria-hidden="true" />{t("สด", "Live")}</span>
             ) : (
               <span className="text-xs text-muted-foreground dark:text-muted-foreground">{r.status === "FINISHED" ? t("จบแล้ว", "Final") : t("รอแข่ง", "Upcoming")}</span>
             )}
@@ -170,7 +170,7 @@ export function ScheduleSection({ day, rows, sports, universities }: {
     <section id="schedule" tabIndex={-1} aria-labelledby="schedule-heading" className="scroll-mt-20 border-b border-border bg-muted text-foreground">
       <div id="live" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-8 sm:px-6 sm:py-12">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-          <h2 id="schedule-heading" className="text-2xl font-bold sm:text-3xl">{t("ตารางแข่งและผลสด", "Match schedule and live scores")}</h2>
+          <h2 id="schedule-heading" className="text-2xl font-bold sm:text-3xl">{t("ตารางการแข่งขัน", "Match schedule")}</h2>
           <DemoBadge />
         </div>
         <div className="mt-3 flex flex-col gap-2 lg:mt-5 lg:flex-row lg:items-center lg:justify-between">
