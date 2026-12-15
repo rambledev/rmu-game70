@@ -66,17 +66,17 @@ function assertConfirmed(c: { confirmedAt: Date | null }) {
 }
 
 /** shortcut: demo scope — only these sports are offered to scorers; remove the filter when the other sports' consoles are ready. */
-export const LIVESCORE_SPORT_CODES = ["SP001", "SP003", "SP015"]; // football, volleyball, snooker
 
 export async function listScorerEvents(user: SessionUser) {
   log.start("listScorerEvents", { userId: user.id });
   const sports = await prisma.sport.findMany({
-    where: { deletedAt: null, code: { in: LIVESCORE_SPORT_CODES }, events: { some: { deletedAt: null, ...scorerEventFilter(user) } } },
+    where: { deletedAt: null, events: { some: { deletedAt: null, competition: { confirmedAt: { not: null } }, ...scorerEventFilter(user) } } },
     orderBy: { sortOrder: "asc" },
     select: {
       id: true, code: true, nameTh: true,
       events: {
-        where: { deletedAt: null, ...scorerEventFilter(user) },
+        // Only events with a confirmed competition programme can be scored.
+        where: { deletedAt: null, competition: { confirmedAt: { not: null } }, ...scorerEventFilter(user) },
         orderBy: [{ sortOrder: "asc" }, { code: "asc" }],
         select: {
           id: true, nameTh: true, scoringType: true,

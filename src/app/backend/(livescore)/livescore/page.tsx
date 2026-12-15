@@ -16,7 +16,10 @@ import styles from "./picker.module.css";
 export const metadata: Metadata = { title: "บันทึกผลการแข่งขัน" };
 
 const log = createLogger("LivescoreHomePage");
-const SPORT_ICON: Record<string, string> = { SP001: "⚽", SP003: "🏐", SP015: "🎱" };
+const SPORT_ICON: Record<string, string> = {
+  SP001: "⚽", SP002: "⚽", SP003: "🏐", SP004: "🏀", SP005: "🏸", SP006: "🏐", SP007: "⚽", SP008: "🎾", SP009: "🏓", SP010: "🥎", SP011: "♟️",
+  SP012: "⚫", SP013: "🎮", SP014: "⛳", SP015: "🎱", SP016: "💃", SP017: "🎯", SP018: "🏀", SP019: "🎤", SP020: "🎺", SP021: "📣",
+};
 const statusBadge = (s: keyof typeof MATCH_STATUS_LABEL) => `badge ${s === "FINISHED" ? "badge-success" : s === "LIVE" ? "badge-gold" : s === "CANCELLED" ? "badge-danger" : ""}`;
 
 type SP = Promise<{ sport?: string; event?: string; uni?: string; round?: string; time?: string }>;
